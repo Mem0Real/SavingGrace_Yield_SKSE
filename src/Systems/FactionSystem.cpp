@@ -5,35 +5,19 @@
 #include "Forms/FormLocator.h"
 
 namespace SG::Systems::Faction {
-  bool HasYieldFaction(RE::Actor* actor) {
-    if (!actor) return false;
+  void Add(RE::Actor* actor, RE::TESFaction* faction, int8_t rank) {
+    if (!actor || !faction) return;
 
-    auto* faction = Forms::GetYieldFaction();
-    if (!faction) return false;
-
-    return actor->IsInFaction(faction);
+    actor->AddToFaction(faction, rank);
   }
 
-  void AddYieldFaction(RE::Actor* actor) {
-    if (!actor) return;
-
-    auto* faction = Forms::GetYieldFaction();
-    if (!faction) {
-      logger::info("Yield faction not found");
-      return;
-    }
-
-    actor->AddToFaction(faction, 0);
-    logger::info("Added {} to yield faction: {}", actor->GetName(), HasYieldFaction(actor));
-  }
-
-  void RemoveYieldFaction(RE::Actor* actor) {
-    if (!actor) return;
-
-    auto* faction = Forms::GetYieldFaction();
-    if (!faction) return;
-
+  void Remove(RE::Actor* actor, RE::TESFaction* faction) {
+    if (!actor || !faction) return;
     actor->RemoveFromFaction(faction);
   }
 
+  bool Has(RE::Actor* actor, RE::TESFaction* faction) {
+    if (!actor || !faction) return false;
+    return actor->IsInFaction(faction);
+  }
 }

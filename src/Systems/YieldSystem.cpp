@@ -3,6 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "AI/ActorFilter.h"
+#include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/FactionSystem.h"
@@ -45,7 +46,7 @@ namespace SG::Systems::Yield {
     state->yielding = true;
     state->actorState = YieldState::Yielding;
 
-    Systems::Faction::AddYieldFaction(actor);
+    Systems::Faction::Add(actor, Forms::GetYieldFaction());
     Systems::Combat::StopCombat(actor);
   }
 
@@ -58,7 +59,7 @@ namespace SG::Systems::Yield {
     state->escaping = false;
     state->actorState = YieldState::None;
 
-    Systems::Faction::RemoveYieldFaction(actor);
+    Systems::Faction::Remove(actor, Forms::GetYieldFaction());
   }
 
   void Update(RE::Actor* actor) {

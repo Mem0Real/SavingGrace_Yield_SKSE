@@ -2,8 +2,10 @@
 
 #include "Systems/LastStandSystem.h"
 
+#include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
+#include "Systems/FactionSystem.h"
 
 namespace SG::Systems::LastStand {
   bool IsInLastStand(RE::Actor* actor) {
@@ -24,6 +26,9 @@ namespace SG::Systems::LastStand {
     state->yielding = false;
     state->lastStand = true;
     state->actorState = YieldState::LastStand;
+
+    Systems::Faction::Add(actor, Forms::GetLastStandFaction());
+    Systems::Faction::Remove(actor, Forms::GetYieldFaction());
   }
 
   void Exit(RE::Actor* actor) {

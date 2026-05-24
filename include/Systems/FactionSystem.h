@@ -2,10 +2,11 @@
 
 namespace RE {
   class Actor;
+  class TESFaction;
 }
 
 namespace SG::Systems::Faction {
-  void AddYieldFaction(RE::Actor* actor);
-  void RemoveYieldFaction(RE::Actor* actor);
-  bool HasYieldFaction(RE::Actor* actor);
+  void Add(RE::Actor* actor, RE::TESFaction* faction, int8_t rank = 0);
+  void Remove(RE::Actor* actor, RE::TESFaction* faction);
+  bool Has(RE::Actor* actor, RE::TESFaction* faction);
 }
