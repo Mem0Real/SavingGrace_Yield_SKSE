@@ -1,10 +1,11 @@
 #include "pch.h"
 
+#include "Systems/YieldSystem.h"
+
 #include "AI/ActorFilter.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/EscapeSystem.h"
-#include "Systems/YieldSystem.h"
+#include "Systems/FactionSystem.h"
 #include "Util/GameTime.h"
 
 namespace SG::Systems::Yield {
@@ -44,12 +45,8 @@ namespace SG::Systems::Yield {
     state->yielding = true;
     state->actorState = YieldState::Yielding;
 
-    Systems::Combat::Suppress(actor, 5.0f);
-    Systems::Escape::StartEscape(actor);
+    Systems::Faction::AddYieldFaction(actor);
     Systems::Combat::StopCombat(actor);
-
-    actor->EvaluatePackage();
-    actor->DrawWeaponMagicHands(false);
   }
 
   void StopYield(RE::Actor* actor) {
@@ -61,7 +58,7 @@ namespace SG::Systems::Yield {
     state->escaping = false;
     state->actorState = YieldState::None;
 
-    Systems::Combat::Release(actor);
+    Systems::Faction::RemoveYieldFaction(actor);
   }
 
   void Update(RE::Actor* actor) {
@@ -69,8 +66,5 @@ namespace SG::Systems::Yield {
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if(!state) return;
-
-    if (state->yielding && !Systems::Combat::IsSuppressed(actor))
-      StopYield(actor);
   }
 }

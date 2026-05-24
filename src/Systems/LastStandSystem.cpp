@@ -24,11 +24,6 @@ namespace SG::Systems::LastStand {
     state->yielding = false;
     state->lastStand = true;
     state->actorState = YieldState::LastStand;
-
-    Systems::Combat::Release(actor);
-
-    // actor->DrawWeaponMagicHands(true);
-    // actor->RequestDetectionLevel(RE::PlayerCharacter::GetSingleton(), RE::DETECTION_PRIORITY::kHigh);
   }
 
   void Exit(RE::Actor* actor) {

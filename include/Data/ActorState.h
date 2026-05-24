@@ -16,9 +16,5 @@ namespace SG
     std::uint32_t postYieldHits{ 0 };
 
     float yieldTimestamp{ 0.0f };
-
-    float suppressUntil { 0.0f };
-
-    float originalAggression{ 1.0f };
   };
 }

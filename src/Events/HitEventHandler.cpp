@@ -31,12 +31,6 @@ namespace SG::Events {
     if (AI::IsValidActor(target) == false)
       return RE::BSEventNotifyControl::kContinue;
 
-    auto* targetState = Registry::RuntimeCache::GetActorState(target);
-    if (targetState && Systems::Combat::IsSuppressed(target)) {
-      Systems::Combat::StopCombat(target);
-      return RE::BSEventNotifyControl::kContinue;
-    }
-
     if (!Systems::Yield::CanYield(target))
       return RE::BSEventNotifyControl::kContinue;
 
@@ -61,10 +55,8 @@ namespace SG::Events {
 
     const float healthPercent = currentHealth / maxHealth;
 
-    if (healthPercent < 0.95f) {
-      logger::info("{} Start yield", target->GetName());
+    if (healthPercent < 0.95f)
       Systems::Yield::StartYield(target);
-    }
 
     return RE::BSEventNotifyControl::kContinue;
   }
