@@ -18,5 +18,7 @@ namespace SG
     float yieldTimestamp{ 0.0f };
 
     float suppressUntil { 0.0f };
+
+    float originalAggression{ 1.0f };
   };
 }
