@@ -10,6 +10,8 @@ set_warnings("allextra")
 
 set_policy("package.requires_lock", true)
 
+add_requires("simpleini")
+
 -- Available modes: debug, releasedbg, release
 add_rules("mode.debug", "mode.releasedbg", "mode.release")
 add_rules("plugin.vsxmake.autoupdate")
@@ -19,6 +21,8 @@ target("SavingGrace_Yield_SKSE")
 set_kind("shared")
 add_deps("commonlibsse-ng")
 
+add_packages("simpleini")
+
 add_rules("commonlibsse-ng.plugin", {
   name = "SavingGrace_Yield_SKSE",
   author = "Mem0Real",
@@ -26,9 +30,10 @@ add_rules("commonlibsse-ng.plugin", {
 })
 
 add_files("src/**.cpp")
-add_headerfiles("include/**.h")
-add_includedirs("src", "include")
-set_pcxxheader("src/pch.h")
+
+add_headerfiles("include/**.h", "include/**.hpp")
+add_includedirs("include")
+set_pcxxheader("include/pch.h")
 
 after_build(function(target)
   local outdir = os.getenv("SKYRIM_MODS_FOLDER") .. "/SavingGrace_Yield_SKSE/SKSE/Plugins"

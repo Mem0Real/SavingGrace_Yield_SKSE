@@ -1,0 +1,27 @@
+#pragma once
+
+#include "Data/ActorState.h"
+
+#include <shared_mutex>
+#include <unordered_map>
+
+namespace RE {
+  class Actor;
+}
+
+namespace SG::Registry {
+  class RuntimeCache {
+    public:
+      static ActorState* GetActorState(RE::Actor* actor);
+      static std::unordered_map<RE::FormID, ActorState>& GetActorStates();
+
+      static bool HasActorState(RE::Actor* actor);
+      static void RemoveActorState(RE::Actor* actor);
+
+      static void Clear();
+
+    private:
+      static inline std::unordered_map<RE::FormID, ActorState> actorStates;
+      static inline std::shared_mutex actorStateLock;
+  };
+}

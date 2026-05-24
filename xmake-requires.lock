@@ -43,6 +43,14 @@
             },
             version = "v8.92"
         },
+        ["simpleini#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "ce65b71eb479bad0f41a6065f1cd9943a281112b",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "v4.25"
+        },
         ["spdlog v1.16.0#09c8c173"] = {
             repo = {
                 branch = "master",
