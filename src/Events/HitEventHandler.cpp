@@ -5,7 +5,6 @@
 #include "AI/ActorFilter.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/LastStandSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Events {
@@ -42,7 +41,7 @@ namespace SG::Events {
       ++state->postYieldHits;
 
       if (state->postYieldHits >= 3)
-        Systems::LastStand::Enter(target);
+        Systems::Yield::EnterLastStand(target);
 
       return RE::BSEventNotifyControl::kContinue;
     }
@@ -56,7 +55,7 @@ namespace SG::Events {
     const float healthPercent = currentHealth / maxHealth;
 
     if (healthPercent < 0.95f)
-      Systems::Yield::StartYield(target);
+      Systems::Yield::EnterBleedout(target);
 
     return RE::BSEventNotifyControl::kContinue;
   }

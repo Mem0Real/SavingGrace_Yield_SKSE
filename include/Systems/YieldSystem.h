@@ -5,11 +5,14 @@ namespace RE {
 }
 
 namespace SG::Systems::Yield {
-    bool IsYielding(RE::Actor* actor);
-    bool CanYield(RE::Actor* actor);
-    void StartYield(RE::Actor* actor);
-    void StopYield(RE::Actor* actor);
-    void Reset(RE::Actor* actor);
+  bool CanYield(RE::Actor* actor);
+  bool IsYielding(RE::Actor* actor);
 
-    void Update(RE::Actor* actor);
+  void EnterBleedout(RE::Actor* actor);
+  void EnterFlee(RE::Actor* actor);
+  void EnterCower(RE::Actor* actor);
+  void EnterRecovery(RE::Actor* actor);
+  void EnterLastStand(RE::Actor* actor);
+
+  void Reset(RE::Actor* actor);
 }

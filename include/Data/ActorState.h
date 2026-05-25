@@ -9,12 +9,10 @@ namespace SG
   struct ActorState {
     YieldState actorState{ YieldState::None };
 
-    bool yielding{ false };
-    bool escaping{ false };
-    bool lastStand{ false };
-
     std::uint32_t postYieldHits{ 0 };
 
     float yieldTimestamp{ 0.0f };
+
+    uint32_t aliasIndex = UINT32_MAX;
   };
 }

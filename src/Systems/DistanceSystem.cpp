@@ -9,8 +9,7 @@ namespace SG::Systems::Distance {
     auto* player = RE::PlayerCharacter::GetSingleton();
     if (!player) return false;
 
-    return actor->GetPosition().GetDistance(
-        player->GetPosition()
-      ) >= distance;
+    return actor->GetPosition()
+      .GetDistance(player->GetPosition()) >= distance;
   }
 }

@@ -5,6 +5,13 @@
 #include "Util/GameTime.h"
 
 namespace SG::Systems::Combat {
+  void StartCombat(RE::Actor* actor) {
+    if (!actor) return;
+
+    actor->UpdateCombat();
+    actor->EvaluatePackage(true);
+  }
+
   void StopCombat(RE::Actor* actor) {
     if (!actor) return;
 

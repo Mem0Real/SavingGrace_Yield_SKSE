@@ -5,9 +5,11 @@
 namespace SG {
 
   enum class YieldState : std::uint8_t {
-    None = 0,
-    Yielding,
-    Escaping,
+    None,
+    Bleedout,
+    Flee,
+    Cower,
+    Recover,
     LastStand
   };
 }
