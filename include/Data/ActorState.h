@@ -14,5 +14,7 @@ namespace SG
     float yieldTimestamp{ 0.0f };
 
     uint32_t aliasIndex = UINT32_MAX;
+
+    float stateStartTime{ 0.0f };
   };
 }

@@ -20,6 +20,9 @@ namespace SG::Registry {
 
       static void Clear();
 
+      template <class Fn>
+      static void ForEachActorState(Fn&& fn);
+
     private:
       static inline std::unordered_map<RE::FormID, ActorState> actorStates;
       static inline std::shared_mutex actorStateLock;

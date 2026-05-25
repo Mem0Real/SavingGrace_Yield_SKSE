@@ -19,6 +19,7 @@ namespace SG::Systems::State {
     if (!lastStandFaction) return;
 
     actorState->actorState = state;
+    actorState->stateStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
     if (!actor->IsInFaction(faction))
       actor->AddToFaction(faction, static_cast<int8_t>(state));

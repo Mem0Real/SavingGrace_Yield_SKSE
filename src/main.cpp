@@ -4,13 +4,15 @@
 #include "Forms/FormLocator.h"
 #include "Systems/AliasSystem.h"
 
+using namespace SG;
+
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   if (message->type == SKSE::MessagingInterface::kDataLoaded)
     logger::info("Saving Grace SKSE loaded!");
 
-  SG::Forms::LoadForms();
-  SG::Core::Events::Register();
-  SG::Systems::Alias::Initialize();
+  Forms::LoadForms();
+  Core::Events::Register();
+  Systems::Alias::Initialize();
 }
 
 SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {

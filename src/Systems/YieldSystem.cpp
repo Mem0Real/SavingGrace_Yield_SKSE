@@ -52,8 +52,22 @@ namespace SG::Systems::Yield {
     Systems::Combat::StopCombat(actor);
     Systems::State::Set(actor, YieldState::Bleedout);
 
+    SKSE::GetTaskInterface()->AddTask([handle = actor->GetHandle()]() {
+      std::thread([handle]() {
+        std::this_thread::sleep_for(std::chrono::seconds(10));
+
+        SKSE::GetTaskInterface()->AddTask([handle]() {
+          auto actor = handle.get().get();
+
+          if (!actor) return;
+
+          Systems::Yield::EnterFlee(actor);
+        });
+      }).detach();
+    });
+
     actor->SetLifeState(RE::ACTOR_LIFE_STATE::kBleedout);
-    actor->NotifyAnimationGraph("BleedoutStart");
+    actor->NotifyAnimationGraph("BleedOutStart");
 
     actor->EvaluatePackage(true);
   }
@@ -67,6 +81,20 @@ namespace SG::Systems::Yield {
     logger::info("{} entered Flee state.", actor->GetName());
 
     Systems::State::Set(actor, YieldState::Flee);
+
+    SKSE::GetTaskInterface()->AddTask([handle = actor->GetHandle()]() {
+      std::thread([handle]() {
+        std::this_thread::sleep_for(std::chrono::seconds(15));
+
+        SKSE::GetTaskInterface()->AddTask([handle]() {
+          auto actor = handle.get().get();
+
+          if (!actor) return;
+
+          Systems::Yield::EnterCower(actor);
+        });
+      }).detach();
+    });
   }
 
   void EnterCower(RE::Actor* actor) {
