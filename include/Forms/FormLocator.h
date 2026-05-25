@@ -2,6 +2,7 @@
 
 namespace RE {
   class TESFaction;
+  class TESPackage;
 }
 
 namespace SG::Forms {
@@ -9,4 +10,7 @@ namespace SG::Forms {
 
   RE::TESFaction* GetYieldFaction();
   RE::TESFaction* GetLastStandFaction();
+
+  RE::TESPackage* GetFleePackage();
+  RE::TESPackage* GetCowerPackage();
 }

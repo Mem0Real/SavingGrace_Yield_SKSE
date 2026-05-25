@@ -8,6 +8,9 @@ namespace SG::Forms {
   namespace {
     RE::TESFaction* yieldFaction = nullptr;
     RE::TESFaction* lastStandFaction = nullptr;
+
+    RE::TESPackage* fleePackage = nullptr;
+    RE::TESPackage* cowerPackage = nullptr;
   }
 
   bool LoadForms() {
@@ -24,7 +27,20 @@ namespace SG::Forms {
       "SavingGrace_Yield_Framework.esp"
     );
 
-    return yieldFaction && lastStandFaction;
+    fleePackage = dataHandler->LookupForm<RE::TESPackage>(
+      IDs::FleePackage,
+      "SavingGrace_Yield_Framework.esp"
+    );
+
+    cowerPackage = dataHandler->LookupForm<RE::TESPackage>(
+      IDs::CowerPackage,
+      "SavingGrace_Yield_Framework.esp"
+    );
+
+    if (!fleePackage) logger::critical("Can\'t find flee package");
+    if (!cowerPackage) logger::critical("Can\'t find cower package");
+
+    return yieldFaction && lastStandFaction && fleePackage && cowerPackage;
   }
 
   RE::TESFaction* GetYieldFaction() {
@@ -33,5 +49,13 @@ namespace SG::Forms {
 
   RE::TESFaction* GetLastStandFaction() {
     return lastStandFaction;
+  }
+
+  RE::TESPackage* GetFleePackage() {
+      return fleePackage;
+  }
+
+  RE::TESPackage* GetCowerPackage() {
+      return cowerPackage;
   }
 }

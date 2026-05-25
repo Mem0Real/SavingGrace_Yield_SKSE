@@ -7,6 +7,7 @@
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/FactionSystem.h"
+#include "Systems/PackageSystem.h"
 #include "Util/GameTime.h"
 
 namespace SG::Systems::Yield {
@@ -47,6 +48,7 @@ namespace SG::Systems::Yield {
     state->actorState = YieldState::Yielding;
 
     Systems::Faction::Add(actor, Forms::GetYieldFaction());
+    Systems::Package::Start(actor, Forms::GetFleePackage());
     Systems::Combat::StopCombat(actor);
   }
 
