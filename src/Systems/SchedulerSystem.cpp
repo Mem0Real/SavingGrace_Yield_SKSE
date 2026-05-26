@@ -4,7 +4,7 @@
 
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/YieldSystem.h"
+#include "Systems/StateSystem.h"
 
 namespace SG::Systems::Scheduler {
   namespace {
@@ -17,8 +17,7 @@ namespace SG::Systems::Scheduler {
         [&](RE::Actor* actor, ActorState& state) {
           if (!actor) return;
 
-          logger::info("{} update tick.", actor->GetName());
-          Yield::Update(actor, state);
+          State::Update(actor, state);
       });
     }
 

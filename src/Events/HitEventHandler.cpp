@@ -3,6 +3,7 @@
 #include "Events/HitEventHandler.h"
 
 #include "AI/ActorFilter.h"
+#include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/YieldSystem.h"
@@ -33,17 +34,20 @@ namespace SG::Events {
     if (!Systems::Yield::CanYield(target))
       return RE::BSEventNotifyControl::kContinue;
 
-    if (Systems::Yield::IsYielding(target)) {
+    // Layer 1: Yielding or Haven't Yield
+    // If Yielding check if lastStand, if not last stand, increment...
+    // If haven't yielded, check health and add bleedout if less than threshold
+
+    if (Systems::Yield::HasYielded(target)) {
       auto* state = Registry::RuntimeCache::GetActorState(target);
-      if (!state)
-        return RE::BSEventNotifyControl::kContinue;
 
-      ++state->postYieldHits;
+      if (state->actorState != YieldState::LastStand) {
+        ++state->postYieldHits;
 
-      if (state->postYieldHits >= 3)
-        Systems::Yield::EnterLastStand(target);
+        if (state->postYieldHits >= 3)
+          Systems::Yield::EnterLastStand(target);
 
-      return RE::BSEventNotifyControl::kContinue;
+      } else return RE::BSEventNotifyControl::kContinue;
     }
 
     const auto currentHealth = target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);

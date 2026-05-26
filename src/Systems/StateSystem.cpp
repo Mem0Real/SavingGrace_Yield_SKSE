@@ -2,8 +2,10 @@
 
 #include "Systems/StateSystem.h"
 
+#include "Data/YieldType.h"
 #include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/YieldSystem.h"
 
 namespace SG::Systems::State {
   void Set(RE::Actor* actor, YieldState state) {
@@ -28,36 +30,103 @@ namespace SG::Systems::State {
       actor->AddToFaction(faction, static_cast<int8_t>(state));
     }
 
-    logger::info("Added {} to Yield Faction with rank {}", actor->GetName(), actor->GetFactionRank(faction, false));
+    logger::info("{} changed rank to {}", actor->GetName(), actor->GetFactionRank(faction, false));
 
     // actor->EvaluatePackage(true);
   }
 
-  void Unset(RE::Actor* actor) {
+  void Unset(RE::Actor* actor, bool dead) {
     if (!actor) return;
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
-
     if (!state) return;
 
     auto previousState = state->actorState;
-
     auto* yieldFaction = Forms::GetYieldFaction();
-
     auto* lastStandFaction = Forms::GetLastStandFaction();
 
     switch (previousState) {
       case YieldState::LastStand:
-      actor->RemoveFromFaction(lastStandFaction);
-      break;
+        if (dead)
+          actor->RemoveFromFaction(lastStandFaction);
+        break;
 
       default:
-      actor->RemoveFromFaction(yieldFaction);
-      break;
+        actor->RemoveFromFaction(yieldFaction);
+        break;
     }
 
     state->actorState = YieldState::None;
 
     actor->EvaluatePackage();
+  }
+
+  void Update(RE::Actor* actor, ActorState& state) {
+    if (!actor || state.actorState == YieldState::LastStand)
+      return;
+
+    switch(state.actorState) {
+
+      case YieldState::Bleedout: {
+
+        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+        if (currentTime < state.nextStateGameTime && !actor->IsInCombat())
+          return;
+
+        Systems::Yield::EnterFlee(actor);
+        break;
+      }
+
+      case YieldState::Flee: {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player) return;
+
+        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
+        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+        constexpr float maxFleeTime = 30.0f / 360.f;
+        constexpr float safeDistance = 500.0f;
+
+        const bool timedout = (currentTime - state.fleeStartTime) >= maxFleeTime;
+        const bool escaped = distance >= safeDistance;
+
+        if ((escaped || timedout) && !actor->IsInCombat()) {
+          logger::info("Escaped: {}, TimeOut: {}", escaped, timedout);
+          Systems::Yield::EnterCower(actor);
+        }
+
+        break;
+      }
+
+      case YieldState::Cower: {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player) return;
+
+        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
+        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+        constexpr float abandonTime = 30.0f / 360.0f;
+
+        const bool playerGone = distance >= 800.0f;
+        const bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
+
+        if ((playerGone || timeout) && !state.playerInteracted)
+          Systems::Yield::EnterRecover(actor);
+
+        break;
+      }
+
+      case YieldState::Recover: {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player) return;
+
+        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
+
+        if (distance >= 6000.0f)
+          Systems::Yield::StopYield(actor);
+
+        break;
+      }
+    }
   }
 }

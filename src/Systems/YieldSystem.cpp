@@ -16,18 +16,13 @@
 namespace SG::Systems::Yield {
 
   bool CanYield(RE::Actor* actor) {
-    if (!actor) return false;
-
-    if (!AI::IsValidActor(actor) || !AI::IsHumanoid(actor))
+    if (!actor || !AI::IsValidActor(actor) || !AI::IsHumanoid(actor))
       return false;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return false;
-
-    return state->actorState == YieldState::None;
+    return true;
   }
 
-  bool IsYielding(RE::Actor* actor) {
+  bool HasYielded(RE::Actor* actor) {
     if (!actor) return false;
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
@@ -69,7 +64,8 @@ namespace SG::Systems::Yield {
     logger::info("{} entered Flee state.", actor->GetName());
 
     Systems::State::Set(actor, YieldState::Flee);
-    // Systems::Delay::DelayedCower(actor, 10.0f);
+
+    state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
     actor->NotifyAnimationGraph("BleedoutStop");
 
@@ -85,9 +81,14 @@ namespace SG::Systems::Yield {
     logger::info("{} entered Cower state.", actor->GetName());
 
     Systems::State::Set(actor, YieldState::Cower);
-    // Systems::Delay::DelayedRecover(actor, 15.0f);
 
-    actor->NotifyAnimationGraph("IdleCowering");
+    state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+    state->playerInteracted = false;
+
+    // actor->NotifyAnimationGraph("IdleForceDefaultState");
+
+    // actor->NotifyAnimationGraph("IdleCowering");
 
     actor->EvaluatePackage(true);
   }
@@ -127,23 +128,5 @@ namespace SG::Systems::Yield {
     if (!state) return;
 
     Systems::Faction::Remove(actor, Forms::GetYieldFaction());
-  }
-
-  void Update(RE::Actor* actor, ActorState& state) {
-    if (!actor) return;
-
-    switch(state.actorState) {
-
-      case YieldState::Bleedout: {
-
-        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
-        if (currentTime < state.nextStateGameTime)
-          return;
-
-        Systems::Yield::EnterFlee(actor);
-        break;
-      }
-    }
   }
 }

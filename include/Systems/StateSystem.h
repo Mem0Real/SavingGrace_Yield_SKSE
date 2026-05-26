@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Data/ActorState.h"
+
 namespace RE {
   class Actor;
   class TESFaction;
@@ -11,5 +13,7 @@ namespace SG {
 
 namespace SG::Systems::State {
   void Set(RE::Actor* actor, YieldState state);
-  void Unset(RE::Actor* actor);
+  void Unset(RE::Actor* actor, bool dead = false);
+
+  void Update(RE::Actor* actor, ActorState& state);
 }
