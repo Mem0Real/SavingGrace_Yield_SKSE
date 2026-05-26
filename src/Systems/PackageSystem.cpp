@@ -3,21 +3,15 @@
 #include "Systems/PackageSystem.h"
 
 namespace SG::Systems::Package {
-  void Start(RE::Actor* actor, RE::TESPackage* package) {
+  void Apply(RE::Actor* actor, RE::TESPackage* package) {
     if (!actor || !package) return;
 
     logger::info("Starting package injection");
 
-    auto* process = actor->GetActorRuntimeData().currentProcess;
-    if (!process) return;
-
-    logger::info("Injecting via SetRunOncePackage");
-
-    // process->SetRunOncePackage(package, actor);
-
+    actor->StopInteractingQuick(true);
+    actor->EvaluatePackage();
     actor->PutCreatedPackage(package, false, false, false);
-
-    actor->EvaluatePackage(true, true);
+    actor->EvaluatePackage();
   }
 
   void Stop(RE::Actor* actor) {

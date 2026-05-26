@@ -16,14 +16,19 @@ namespace SG::Systems::Alias {
     auto* handler = RE::TESDataHandler::GetSingleton();
     if (!handler) return false;
 
-    auto* quest = handler->LookupForm<RE::TESQuest>(0x2851, "SavingGrace_Yield_Framework.esp");
-    if (!quest) return false;
+    auto* quest = handler->LookupForm<RE::TESQuest>(0x3DE1, "SavingGrace_Yield_Framework.esp");
+    if (!quest) {
+      logger::critical("Quest couldn\'t be initialized");
+      return false;
+    }
 
     for (uint32_t i = 0; i < kMaxAliases; i++) {
 
       aliases[i] = skyrim_cast<RE::BGSRefAlias*>(quest->aliases[i]);
       if (!aliases[i]) return false;
     }
+
+    logger::info("Quest alias initialization complete.");
 
     return true;
   }

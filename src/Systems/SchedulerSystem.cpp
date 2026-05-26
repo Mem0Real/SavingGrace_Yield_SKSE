@@ -9,68 +9,75 @@
 namespace SG::Systems::Scheduler {
 
   namespace {
-    inline std::atomic<bool> running = false;
+    inline bool running = false;
 
-    constexpr float kTickRate = 0.5f;
+    constexpr std::uint32_t kTickRate = 500;
+
+    void Process() {
+
+      auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+      Registry::RuntimeCache::ForEachActorState(
+        [&](RE::Actor* actor, ActorState& state) {
+
+        if (!actor) return;
+
+        if (currentTime < state.nextStateTime) return;
+
+        switch (state.actorState) {
+          case YieldState::Bleedout: {
+
+            Systems::Yield::EnterFlee(actor);
+
+            break;
+          }
+
+          case YieldState::Flee: {
+
+            auto* player = RE::PlayerCharacter::GetSingleton();
+
+            if (!player) return;
+
+            auto distance = actor->GetPosition().GetDistance(player->GetPosition());
+
+            if (distance >= 2000.0f)
+              Systems::Yield::EnterCower(actor);
+
+            break;
+          }
+
+          default:
+            break;
+        }
+      });
+    }
 
     void Tick() {
+
       while (running) {
-
-        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
-        SKSE::GetTaskInterface()->AddTask([currentTime]() {
-
-            Registry::RuntimeCache::ForEachActorState(
-              [&](RE::Actor* actor, ActorState& state) {
-
-                if (!actor) return;
-
-                if (currentTime < state.nextStateTime) return;
-
-                switch (state.actorState) {
-
-                  case YieldState::Bleedout:
-                    Systems::Yield::EnterFlee(actor);
-                    break;
-
-                  case YieldState::Flee: {
-
-                    auto* player = RE::PlayerCharacter::GetSingleton();
-                    if (!player) return;
-
-                    auto distance = actor->GetPosition().GetDistance(player->GetPosition());
-
-                    if (distance >= 2000.0f)
-                      Systems::Yield::EnterCower(actor);
-
-                    break;
-                  }
-
-                  default:
-                  break;
-                }
-              }
-            );
-          }
-        );
 
         std::this_thread::sleep_for(
           std::chrono::milliseconds(
-            static_cast<int>(kTickRate * 1000)
+            kTickRate
           )
+        );
+
+        SKSE::GetTaskInterface()->AddTask(
+          []() {
+            Process();
+          }
         );
       }
     }
   }
 
   void Start() {
-    if (running) return;
+    if (running)
+      return;
 
     running = true;
 
-    // std::thread(Tick).detach();
-    //
-    std::thread(Tick);
+    std::thread(Tick).detach();
   }
 
   void Stop() {

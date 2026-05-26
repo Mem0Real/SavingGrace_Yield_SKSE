@@ -11,6 +11,8 @@ namespace SG::Forms {
   RE::TESFaction* GetYieldFaction();
   RE::TESFaction* GetLastStandFaction();
 
+  RE::TESPackage* GetBleedoutPackage();
   RE::TESPackage* GetFleePackage();
   RE::TESPackage* GetCowerPackage();
+  RE::TESPackage* GetRecoverPackage();
 }

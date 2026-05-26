@@ -6,6 +6,9 @@ namespace RE {
 }
 
 namespace SG::Systems::Package {
-  void Start(RE::Actor* actor, RE::TESPackage* package);
-  void Stop(RE::Actor* actor);
+
+  void Apply(
+    RE::Actor* actor,
+    RE::TESPackage* package
+  );
 }

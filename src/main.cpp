@@ -3,18 +3,20 @@
 #include "Core/Events.h"
 #include "Forms/FormLocator.h"
 #include "Systems/AliasSystem.h"
-#include "Systems/SchedulerSystem.h"
+// #include "Systems/SchedulerSystem.h"
 
 using namespace SG;
 
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
-  if (message->type == SKSE::MessagingInterface::kDataLoaded)
-    logger::info("Saving Grace SKSE loaded!");
+  if (message->type != SKSE::MessagingInterface::kDataLoaded)
+    return;
+
+  logger::info("Saving Grace SKSE loaded!");
 
   Forms::LoadForms();
   Core::Events::Register();
   Systems::Alias::Initialize();
-  Systems::Scheduler::Start();
+  // Systems::Scheduler::Start();
 }
 
 
