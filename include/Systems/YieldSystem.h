@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Data/ActorState.h"
+
 namespace RE {
     class Actor;
 }
@@ -15,4 +17,5 @@ namespace SG::Systems::Yield {
   void EnterLastStand(RE::Actor* actor);
 
   void Reset(RE::Actor* actor);
+  void Update(RE::Actor* actor, ActorState& state);
 }

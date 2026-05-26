@@ -7,14 +7,18 @@
 namespace SG
 {
   struct ActorState {
-    YieldState actorState{ YieldState::None };
+    YieldState actorState { YieldState::None };
 
-    std::uint32_t postYieldHits{ 0 };
+    std::uint32_t postYieldHits { 0 };
 
     uint32_t aliasIndex = UINT32_MAX;
 
-    float stateStartTime{ 0.0f };
+    float fleeStartTime { 0.0f };
+    float nextStateGameTime { 0.0f };
+    float stateStartTime { 0.0f };
 
-    float nextStateTime{ 0.0f };
+    int fleeChaseTicks;
+
+    bool bleedoutStarted { false };
   };
 }

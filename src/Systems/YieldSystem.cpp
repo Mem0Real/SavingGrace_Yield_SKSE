@@ -41,47 +41,21 @@ namespace SG::Systems::Yield {
     Registry::RuntimeCache::RemoveActorState(actor);
   }
 
-  /*
-    So there are three methods I can implement the transition system for each states
-    1) Through the ScheduleSystem just by setting the stateStartTime in StateSystem and
-        nextStartTime to decide the delay from bleedout -> flee.
-        Flee->cower transition is decided by distance factor but we can add another timer layer
-        to put a cap.
-
-        => This depends on faction change and leaves package management to quest alias itself
-
-    2) Through DelaySystem I can time the correct sequence. Afterwards, I can use PackageSystem's
-        PutCreatedPackage so I can place the packages I want. It wont be problematic because
-        the quest alias will prioritize custom packages.
-
-        => This gives us direct acess to which packages we wish to add and not depend on factions
-            to handle package changes.
-
-    3) Mix & Match(Best Route): Keep the faction & aliase and use the DelaySystem
-        => This will give us a reliable package change because we're using skyrim's default AI package
-            resolution. I'm still not loving the delay system though because time goes even if I'm in
-            menu which is unimmersive af...
-   */
-
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    // state->nextStartTime = RE::Calendar::GetSingleton()->GetHoursPassed() + 0.003f;
-
     logger::info("{} entered Bleedout state.", actor->GetName());
 
     Systems::Alias::Assign(actor);
-
     Systems::Combat::StopCombat(actor);
     Systems::State::Set(actor, YieldState::Bleedout);
-    Systems::Delay::DelayedFlee(actor, 6.0f);
 
     actor->NotifyAnimationGraph("BleedoutStart");
 
-    // Systems::Package::Apply(actor, Forms::GetBleedoutPackage());
+    state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
     actor->EvaluatePackage(true);
   }
@@ -95,11 +69,9 @@ namespace SG::Systems::Yield {
     logger::info("{} entered Flee state.", actor->GetName());
 
     Systems::State::Set(actor, YieldState::Flee);
-    Systems::Delay::DelayedCower(actor, 10.0f);
+    // Systems::Delay::DelayedCower(actor, 10.0f);
 
     actor->NotifyAnimationGraph("BleedoutStop");
-
-    // Systems::Package::Apply(actor, Forms::GetFleePackage());
 
     actor->EvaluatePackage(true);
   }
@@ -113,11 +85,9 @@ namespace SG::Systems::Yield {
     logger::info("{} entered Cower state.", actor->GetName());
 
     Systems::State::Set(actor, YieldState::Cower);
-    Systems::Delay::DelayedRecover(actor, 15.0f);
+    // Systems::Delay::DelayedRecover(actor, 15.0f);
 
     actor->NotifyAnimationGraph("IdleCowering");
-
-    // Systems::Package::Apply(actor, Forms::GetCowerPackage());
 
     actor->EvaluatePackage(true);
   }
@@ -133,8 +103,6 @@ namespace SG::Systems::Yield {
     Systems::State::Set(actor, YieldState::Recover);
 
     actor->NotifyAnimationGraph("IdleDefaultActorState");
-
-    // Systems::State::Set(actor, YieldState::Recover);
 
     actor->EvaluatePackage(true);
   }
@@ -159,5 +127,23 @@ namespace SG::Systems::Yield {
     if (!state) return;
 
     Systems::Faction::Remove(actor, Forms::GetYieldFaction());
+  }
+
+  void Update(RE::Actor* actor, ActorState& state) {
+    if (!actor) return;
+
+    switch(state.actorState) {
+
+      case YieldState::Bleedout: {
+
+        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+        if (currentTime < state.nextStateGameTime)
+          return;
+
+        Systems::Yield::EnterFlee(actor);
+        break;
+      }
+    }
   }
 }

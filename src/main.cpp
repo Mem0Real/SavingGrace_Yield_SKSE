@@ -3,7 +3,7 @@
 #include "Core/Events.h"
 #include "Forms/FormLocator.h"
 #include "Systems/AliasSystem.h"
-// #include "Systems/SchedulerSystem.h"
+#include "Systems/SchedulerSystem.h"
 
 using namespace SG;
 
@@ -16,7 +16,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
   Forms::LoadForms();
   Core::Events::Register();
   Systems::Alias::Initialize();
-  // Systems::Scheduler::Start();
+  Systems::Scheduler::Start();
 }
 
 
