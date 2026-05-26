@@ -49,14 +49,4 @@ namespace SG::Registry {
 
     actorStates.clear();
   }
-
-  template <class Fn>
-  void RuntimeCache::ForEachActorState(Fn&& fn) {
-    for (auto& [handle, state] : actorStates) {
-      auto actor = handle.get().get();
-      if (!actor) continue;
-
-      fn(actor, state);
-    }
-  }
 }

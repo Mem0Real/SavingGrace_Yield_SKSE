@@ -11,10 +11,10 @@ namespace SG
 
     std::uint32_t postYieldHits{ 0 };
 
-    float yieldTimestamp{ 0.0f };
-
     uint32_t aliasIndex = UINT32_MAX;
 
     float stateStartTime{ 0.0f };
+
+    float nextStateTime{ 0.0f };
   };
 }

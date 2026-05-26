@@ -21,7 +21,17 @@ namespace SG::Registry {
       static void Clear();
 
       template <class Fn>
-      static void ForEachActorState(Fn&& fn);
+      static void ForEachActorState(Fn&& fn) {
+        std::shared_lock lock(actorStateLock);
+
+        for (auto& [formID, state] : actorStates) {
+
+          auto* actor = RE::TESForm::LookupByID<RE::Actor>(formID);
+          if (!actor) continue;
+
+          fn(actor, state);
+        }
+      }
 
     private:
       static inline std::unordered_map<RE::FormID, ActorState> actorStates;

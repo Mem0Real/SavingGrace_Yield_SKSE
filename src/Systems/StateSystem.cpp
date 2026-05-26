@@ -13,22 +13,30 @@ namespace SG::Systems::State {
     if (!actorState) return;
 
     auto* faction = Forms::GetYieldFaction();
-    if (!faction) return;
+    if (!faction) {
+      logger::critical("Y Faction not found");
+      return;
+    }
 
     auto* lastStandFaction = Forms::GetLastStandFaction();
-    if (!lastStandFaction) return;
+
+    if (!lastStandFaction) {
+      logger::critical("LS Faction not found");
+      return;
+    }
 
     actorState->actorState = state;
     actorState->stateStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
-    if (!actor->IsInFaction(faction))
+    // if (!actor->IsInFaction(faction))
       actor->AddToFaction(faction, static_cast<int8_t>(state));
-    else {
-      actor->RemoveFromFaction(faction);
-      actor->AddToFaction(faction, static_cast<int8_t>(state));
-    }
+    // else {
+    //   actor->RemoveFromFaction(faction);
+    //   actor->AddToFaction(faction, static_cast<int8_t>(state));
+    // }
 
-    actor->EvaluatePackage();
+    logger::info("Added {} to Yield Faction with rank {}", actor->GetName(), actor->GetFactionRank(faction, false));
+    // actor->EvaluatePackage();
   }
 
   void Unset(RE::Actor* actor) {
