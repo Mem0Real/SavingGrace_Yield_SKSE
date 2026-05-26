@@ -86,10 +86,6 @@ namespace SG::Systems::Yield {
 
     state->playerInteracted = false;
 
-    // actor->NotifyAnimationGraph("IdleForceDefaultState");
-
-    // actor->NotifyAnimationGraph("IdleCowering");
-
     actor->EvaluatePackage(true);
   }
 

@@ -6,6 +6,7 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
+#include "Systems/StateSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Events {
@@ -38,14 +39,34 @@ namespace SG::Events {
     // If Yielding check if lastStand, if not last stand, increment...
     // If haven't yielded, check health and add bleedout if less than threshold
 
+    // Already in system
     if (Systems::Yield::HasYielded(target)) {
       auto* state = Registry::RuntimeCache::GetActorState(target);
 
       if (state->actorState != YieldState::LastStand) {
         ++state->postYieldHits;
 
-        if (state->postYieldHits >= 3)
+        // Enter Last Stand
+        if (state->postYieldHits >= 3) {
           Systems::Yield::EnterLastStand(target);
+          return RE::BSEventNotifyControl::kContinue;
+        }
+
+        // Re-initiate flee
+        switch (state->actorState) {
+          case YieldState::Flee:
+          case YieldState::Cower:
+          case YieldState::Recover:
+
+            Systems::State::ResetStates(target);
+            state->fleeChaseTicks++;
+
+            Systems::Yield::EnterFlee(target);
+            return RE::BSEventNotifyControl::kContinue;
+
+          default:
+            break;
+        }
 
       } else return RE::BSEventNotifyControl::kContinue;
     }
