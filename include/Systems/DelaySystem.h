@@ -1,23 +1,19 @@
 #pragma once
 
+#include <functional>
+
 namespace RE {
   class Actor;
 }
 
 namespace SG::Systems::Delay {
 
-  void DelayedFlee(
-    RE::Actor* actor,
-    float seconds
-  );
+  void Update();
 
-  void DelayedCower(
+  void DelayedCall(
     RE::Actor* actor,
-    float seconds
-  );
-
-  void DelayedRecover(
-    RE::Actor* actor,
-    float seconds
+    float seconds,
+    std::function<void(RE::Actor*)>
+      callback
   );
 }

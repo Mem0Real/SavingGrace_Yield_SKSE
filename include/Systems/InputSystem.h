@@ -7,8 +7,7 @@ namespace SG::Systems::Input {
     Confiscate
   };
 
-  bool IsExecuteHeld();
-  void SetExecuteHeld(bool held);
+  inline bool executeHeld = false;
 
   Modifier GetModifier();
 }

@@ -6,7 +6,7 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/StateSystem.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Events {
@@ -48,6 +48,7 @@ namespace SG::Events {
 
         // Enter Last Stand
         if (state->postYieldHits >= 3) {
+          Systems::Cleanup::Animation(target);
           Systems::Yield::EnterLastStand(target);
           return RE::BSEventNotifyControl::kContinue;
         }
@@ -58,7 +59,7 @@ namespace SG::Events {
           case YieldState::Cower:
           case YieldState::Recover:
 
-            Systems::State::ResetStates(target);
+            Registry::RuntimeCache::ResetState(target);
             state->fleeChaseTicks++;
 
             Systems::Yield::EnterFlee(target);

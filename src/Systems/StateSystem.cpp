@@ -38,25 +38,22 @@ namespace SG::Systems::State {
   void Unset(RE::Actor* actor, bool dead) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return;
-
-    auto previousState = state->actorState;
     auto* yieldFaction = Forms::GetYieldFaction();
-    auto* lastStandFaction = Forms::GetLastStandFaction();
 
-    switch (previousState) {
-      case YieldState::LastStand:
-        if (dead)
-          actor->RemoveFromFaction(lastStandFaction);
-        break;
+    if(yieldFaction && actor->IsInFaction(yieldFaction))
+      actor->RemoveFromFaction(yieldFaction);
 
-      default:
-        actor->RemoveFromFaction(yieldFaction);
-        break;
+    if (dead) {
+      auto* lastStandFaction = Forms::GetLastStandFaction();
+
+      if (lastStandFaction && actor->IsInFaction(lastStandFaction))
+        actor->RemoveFromFaction(lastStandFaction);
     }
 
-    state->actorState = YieldState::None;
+    // auto* state = Registry::RuntimeCache::GetActorState(actor);
+    // if (!state) return;
+
+    // state->actorState = YieldState::None;
 
     // actor->EvaluatePackage();
   }
@@ -72,86 +69,5 @@ namespace SG::Systems::State {
     state->cowerStartTime = 0.0f;
 
     state->playerInteracted = false;
-  }
-
-  void Update(RE::Actor* actor, ActorState& state) {
-    if (!actor || state.actorState == YieldState::LastStand)
-      return;
-
-    // actor->SetActivationBlocked(Systems::Interaction::IsInteractionBlocked(actor));
-    actor->SetActivationBlocked(
-      state.actorState == YieldState::Bleedout ||
-      state.actorState == YieldState::Cower
-    );
-
-    switch(state.actorState) {
-
-      case YieldState::Bleedout: {
-
-        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-        if (currentTime < state.nextStateGameTime && !actor->IsInCombat())
-          return;
-
-        Systems::Yield::EnterFlee(actor);
-        break;
-      }
-
-      // If distance reached or max time, move to cower
-      case YieldState::Flee: {
-
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player) return;
-
-        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
-        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
-        constexpr float minFleeTime = 5.0f / 360.f;
-        constexpr float maxFleeTime = 20.0f / 360.f;
-
-        constexpr float safeDistance = 500.0f;
-
-        const bool minTimeout = (currentTime - state.fleeStartTime) >= minFleeTime;
-        const bool timeout = (currentTime - state.fleeStartTime) >= maxFleeTime;
-
-        const bool escaped = distance >= safeDistance;
-
-        if ((escaped && minTimeout) || timeout)
-          Systems::Yield::EnterCower(actor);
-
-        break;
-      }
-
-      case YieldState::Cower: {
-
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player) return;
-
-        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
-        auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
-        constexpr float abandonTime = 40.0f / 360.0f;
-
-        const bool playerGone = distance >= 1000.0f;
-        const bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
-
-        if ((playerGone || timeout) && !state.playerInteracted)
-          Systems::Yield::EnterRecovery(actor);
-
-        break;
-      }
-
-      case YieldState::Recover: {
-
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player) return;
-
-        auto distance = actor->GetPosition().GetDistance(player->GetPosition());
-
-        if (distance >= 6000.0f)
-          Systems::Yield::StopYield(actor);
-
-        break;
-      }
-    }
   }
 }

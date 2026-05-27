@@ -18,6 +18,7 @@ namespace SG::Registry {
       static bool HasActorState(RE::Actor* actor);
       static void RemoveActorState(RE::Actor* actor);
 
+      static void ResetState(RE::Actor* actor);
       static void Clear();
 
       template <class Fn>

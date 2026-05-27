@@ -1,6 +1,6 @@
 #pragma once
 
-namespace Hooks {
+namespace SG::Hooks {
   class ActivateTextHook {
   public:
     static constexpr std::size_t idx = 0x4C;

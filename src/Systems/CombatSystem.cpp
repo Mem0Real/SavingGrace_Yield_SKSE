@@ -9,7 +9,7 @@ namespace SG::Systems::Combat {
     if (!actor) return;
 
     actor->UpdateCombat();
-    actor->EvaluatePackage(true);
+    // actor->EvaluatePackage(true);
   }
 
   void StopCombat(RE::Actor* actor) {
@@ -18,6 +18,6 @@ namespace SG::Systems::Combat {
     actor->StopCombat();
     actor->StopAlarmOnActor();
 
-    actor->EvaluatePackage();
+    // actor->EvaluatePackage();
   }
 }

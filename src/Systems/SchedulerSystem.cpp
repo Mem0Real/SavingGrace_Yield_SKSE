@@ -4,7 +4,8 @@
 
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/StateSystem.h"
+#include "Systems/DelaySystem.h"
+#include "Systems/EscapeSystem.h"
 
 namespace SG::Systems::Scheduler {
   namespace {
@@ -13,11 +14,13 @@ namespace SG::Systems::Scheduler {
     constexpr std::uint32_t kTickRate = 500;
 
     void Process() {
+      Delay::Update();
+
       Registry::RuntimeCache::ForEachActorState(
         [&](RE::Actor* actor, ActorState& state) {
           if (!actor) return;
 
-          State::Update(actor, state);
+          Escape::Update(actor, state);
       });
     }
 

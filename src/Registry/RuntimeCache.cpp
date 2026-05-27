@@ -36,6 +36,19 @@ namespace SG::Registry {
     return actorStates.contains(actor->GetFormID());
   }
 
+  void RuntimeCache::ResetState(RE::Actor* actor) {
+    if (!actor) return;
+
+    auto* state = GetActorState(actor);
+    if (!state) return;
+
+    state->nextStateGameTime = 0.0f;
+    state->fleeStartTime = 0.0f;
+    state->cowerStartTime = 0.0f;
+
+    state->playerInteracted = false;
+  }
+
   void RuntimeCache::RemoveActorState(RE::Actor* actor) {
     if (!actor) return;
 

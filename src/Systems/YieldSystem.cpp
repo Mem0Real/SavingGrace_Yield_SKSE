@@ -9,7 +9,6 @@
 #include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/DelaySystem.h"
-#include "Systems/FactionSystem.h"
 #include "Systems/PackageSystem.h"
 #include "Systems/StateSystem.h"
 
@@ -39,6 +38,7 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
+    // actor->SetActivationBlocked(true);
     actor->NotifyAnimationGraph("BleedoutStart");
 
     Systems::Alias::Assign(actor);
@@ -82,7 +82,8 @@ namespace SG::Systems::Yield {
   void EnterRecovery(RE::Actor* actor) {
     if (!actor) return;
 
-    actor->NotifyAnimationGraph("IdleDefaultActorState");
+    // actor->SetActivationBlocked(false);
+    // actor->NotifyAnimationGraph("IdleDefaultActorState");
 
     Systems::State::Set(actor, YieldState::Recover);
 
@@ -91,6 +92,8 @@ namespace SG::Systems::Yield {
 
   void EnterLastStand(RE::Actor* actor) {
     if (!actor) return;
+
+    // actor->SetActivationBlocked(false);
 
     Systems::Alias::Release(actor);   // CAREFUL!!
     Systems::Combat::StartCombat(actor);
@@ -102,9 +105,13 @@ namespace SG::Systems::Yield {
   }
 
   void StopYield(RE::Actor* actor) {
+    if (!actor) return;
+
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    Systems::Faction::Remove(actor, Forms::GetYieldFaction());
+    actor->SetActivationBlocked(false);
+
+    Systems::State::Unset(actor);
   }
 }

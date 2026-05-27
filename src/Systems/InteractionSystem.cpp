@@ -3,60 +3,80 @@
 #include "Systems/InteractionSystem.h"
 
 #include "Registry/RuntimeCache.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/InputSystem.h"
 #include "Systems/OutcomeSystem.h"
-#include "Systems/YieldSystem.h"
 
-namespace SG::Systems::Interaction {
+namespace SG::Systems {
+  namespace Interaction {
 
-  bool CanInteract(RE::Actor* actor) {
-    if (!actor) return false;
+    bool CanInteract(RE::Actor* actor) {
+      if (!actor) return false;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return false;
+      auto* state = Registry::RuntimeCache::GetActorState(actor);
+      if (!state) return false;
 
-    return state->actorState == YieldState::Cower;
-  }
+      // if (state->playerInteracted) return false;
 
-  Intent GetIntent() {
-    using Systems::Input::Modifier;
+      return state->actorState == YieldState::Cower;
 
-    switch (Systems::Input::GetModifier()) {
-      case Modifier::Execute: return Intent::Execute;
-      case Modifier::Confiscate: return Intent::Confiscate;
-      default: return Intent::Spare;
-    }
-  }
+      // switch (state->actorState) {
+      //   case YieldState::Cower:
+      //     return true;
 
-  const char* GetPrompt() {
-    switch (GetIntent()) {
-      case Intent::Spare: return "Spare";
-      case Intent::Confiscate: return "Confiscate";
-      case Intent::Execute: return "Execute";
-      default: return "";
-    }
-  }
+      //   case YieldState::Flee:
+      //     return false;
 
-  void HandleInteraction(RE::Actor* actor) {
-    if (!actor) return;
-
-    switch (GetIntent()) {
-      case Intent::Spare:
-        Systems::Outcome::Spare(actor);
-        break;
-
-      case Intent::Confiscate:
-        Systems::Outcome::Confiscate(actor);
-        break;
-
-      case Intent::Execute:
-        Systems::Outcome::Execute(actor);
-        break;
+      //   default:
+      //     return false;
+      // }
     }
 
-    auto* player = RE::PlayerCharacter::GetSingleton();
-    if (player) player->UpdateCrosshairs();
+    Intent GetIntent() {
+      switch (Input::GetModifier()) {
 
-    actor->EvaluatePackage(true);
+        case Input::Modifier::Execute:
+          return Intent::Execute;
+
+        case Input::Modifier::Confiscate:
+          return Intent::Confiscate;
+
+        default:
+          return Intent::Spare;
+      }
+    }
+
+    const char* GetPrompt() {
+      switch (GetIntent()) {
+        case Intent::Spare: return "Spare";
+        case Intent::Confiscate: return "Confiscate";
+        case Intent::Execute: return "Execute";
+        default: return "";
+      }
+    }
+
+    void HandleInteraction(RE::Actor* actor) {
+      if (!actor) return;
+
+      switch (GetIntent()) {
+        case Intent::Spare:
+          Outcome::Spare(actor);
+          break;
+
+        case Intent::Confiscate:
+          Outcome::Confiscate(actor);
+          break;
+
+        case Intent::Execute:
+          Outcome::Execute(actor);
+          break;
+      }
+
+      auto* state = Registry::RuntimeCache::GetActorState(actor);
+      state->playerInteracted = true;
+
+      Systems::Cleanup::Combat(actor);
+      Systems::Cleanup::UI(actor);
+    }
   }
 }

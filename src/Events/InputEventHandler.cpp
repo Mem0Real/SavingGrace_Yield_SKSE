@@ -26,7 +26,7 @@ namespace SG::Events {
     auto ref = crosshair->target[0].get();
     auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
 
-    if (!SG::Systems::Interaction::CanInteract(actor))
+    if (!Systems::Interaction::CanInteract(actor))
       return RE::BSEventNotifyControl::kContinue;
 
     for (auto* event = *a_event; event; event = event->next) {
@@ -37,21 +37,28 @@ namespace SG::Events {
 
       // Shift
       if (key == 42 || key == 54) {
-        Systems::Input::SetExecuteHeld(button->IsPressed());
+        bool pressed = button->IsPressed();
+
+        if (Systems::Input::executeHeld != pressed) {
+          Systems::Input::executeHeld = pressed;
+        }
 
         auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player) return RE::BSEventNotifyControl::kContinue;
-
-        player->UpdateCrosshairs();
+        if (player) player->UpdateCrosshairs();
       }
 
       // Activate
-      if (key == 18) {
+      if (key == 18 && button->IsDown()) {
         Systems::Interaction::HandleInteraction(actor);
+
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if(player) player->UpdateCrosshairs();
+
         return RE::BSEventNotifyControl::kContinue;
       }
-    }
 
+      return RE::BSEventNotifyControl::kContinue;
+    }
     return RE::BSEventNotifyControl::kContinue;
   }
 }

@@ -1,10 +1,11 @@
 #pragma once
 
+#include "Data/ActorState.h"
+
 namespace RE {
   class Actor;
 }
 
 namespace SG::Systems::Escape {
-  void Start(RE::Actor* actor);
-  void Stop(RE::Actor* actor);
+  void Update(RE::Actor* actor, ActorState& state);
 }

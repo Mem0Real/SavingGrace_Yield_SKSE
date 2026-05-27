@@ -2,45 +2,41 @@
 
 #include "Systems/DelaySystem.h"
 
-#include "Systems/YieldSystem.h"
+#include "Data/TaskData.h"
 
 namespace SG::Systems::Delay {
-
   namespace {
+    inline std::vector <DelayedTask> tasks;
+  }
 
-    void RunDelayed(RE::Actor* actor, float seconds, std::function<void(RE::Actor*)> callback) {
-      if (!actor) return;
+  void DelayedCall(RE::Actor* actor, float seconds,
+    std::function<void(RE::Actor*)> callback
+  ) {
+    if (!actor) return;
 
-      auto handle = actor->GetHandle();
+    DelayedTask task;
 
-      std::thread([handle, seconds, callback]() {
-        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(seconds * 1000.0f)));
+    task.actor = actor->GetHandle();
+    task.executeTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (seconds / 360.0f);
+    task.callback = std::move(callback);
 
-        SKSE::GetTaskInterface()->AddTask([handle, callback]() {
-          auto actor = handle.get().get();
-          if (!actor) return;
+    tasks.push_back(std::move(task));
+  }
 
-          callback(actor);
-        });
-      }).detach();
+  void Update() {
+    const float currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+    for (auto it = tasks.begin(); it != tasks.end();) {
+      if (currentTime < it->executeTime) {
+        ++it;
+        continue;
+      }
+
+      auto actor = it->actor.get().get();
+      if (actor && it->callback)
+        it->callback(actor);
+
+      it = tasks.erase(it);
     }
-  }
-
-  void DelayedFlee(RE::Actor* actor, float seconds) {
-    RunDelayed(actor, seconds, [](RE::Actor* actor) {
-      Systems::Yield::EnterFlee(actor);
-    });
-  }
-
-  void DelayedCower(RE::Actor* actor, float seconds) {
-    RunDelayed(actor, seconds, [](RE::Actor* actor) {
-      Systems::Yield::EnterCower(actor);
-    });
-  }
-
-  void DelayedRecover(RE::Actor* actor, float seconds) {
-    RunDelayed(actor, seconds, [](RE::Actor* actor) {
-      Systems::Yield::EnterRecovery(actor);
-    });
   }
 }

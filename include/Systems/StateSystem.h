@@ -15,6 +15,6 @@ namespace SG::Systems::State {
   void Set(RE::Actor* actor, YieldState state);
   void Unset(RE::Actor* actor, bool dead = false);
 
-  void ResetStates(RE::Actor* actor);
-  void Update(RE::Actor* actor, ActorState& state);
+  // void ResetStates(RE::Actor* actor);
+  // void Update(RE::Actor* actor, ActorState& state);
 }
