@@ -31,15 +31,20 @@ namespace SG::Events {
 
     for (auto* event = *a_event; event; event = event->next) {
       auto* button = event->AsButtonEvent();
-      if (!button || !button->IsDown()) continue;
+      if (!button) continue;
 
       const auto key = button->GetIDCode();
-      if (key == 42 || key == 54)  // Shift
-        Systems::Input::SetExecuteHeld(button->IsPressed());
-    }
 
-    auto* player = RE::PlayerCharacter::GetSingleton();
-    if (player) player->UpdateCrosshairs();
+      // Shift
+      if (key == 42 || key == 54) {
+        Systems::Input::SetExecuteHeld(button->IsPressed());
+
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player) return RE::BSEventNotifyControl::kContinue;
+
+        player->UpdateCrosshairs();
+      }
+    }
 
     return RE::BSEventNotifyControl::kContinue;
   }
