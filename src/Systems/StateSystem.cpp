@@ -18,8 +18,8 @@ namespace SG::Systems::State {
     auto* faction = Forms::GetYieldFaction();
     if (!faction) return;
 
-    auto* lastStandFaction = Forms::GetLastStandFaction();
-    if (!lastStandFaction) return;
+    // auto* lastStandFaction = Forms::GetLastStandFaction();
+    // if (!lastStandFaction) return;
 
     actorState->actorState = state;
     // actorState->stateStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
@@ -33,8 +33,6 @@ namespace SG::Systems::State {
     // }
 
     // actor->EvaluatePackage(true);
-
-    logger::info("{} changed rank to {}", actor->GetName(), actor->GetFactionRank(faction, false));
   }
 
   void Unset(RE::Actor* actor, bool dead) {
@@ -60,7 +58,7 @@ namespace SG::Systems::State {
 
     state->actorState = YieldState::None;
 
-    actor->EvaluatePackage();
+    // actor->EvaluatePackage();
   }
 
   void ResetStates(RE::Actor* actor) {
@@ -100,14 +98,15 @@ namespace SG::Systems::State {
 
       // If distance reached or max time, move to cower
       case YieldState::Flee: {
+
         auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player || !actor->IsInCombat()) return;
+        if (!player) return;
 
         auto distance = actor->GetPosition().GetDistance(player->GetPosition());
         auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
-        constexpr float minFleeTime = 10.0f / 360.f;
-        constexpr float maxFleeTime = 30.0f / 360.f;
+        constexpr float minFleeTime = 5.0f / 360.f;
+        constexpr float maxFleeTime = 20.0f / 360.f;
 
         constexpr float safeDistance = 500.0f;
 
@@ -116,24 +115,23 @@ namespace SG::Systems::State {
 
         const bool escaped = distance >= safeDistance;
 
-        if ((escaped && minTimeout) || timeout) {
-          logger::info("Escaped: {}, TimeOut: {}", escaped, timeout);
+        if ((escaped && minTimeout) || timeout)
           Systems::Yield::EnterCower(actor);
-        }
 
         break;
       }
 
       case YieldState::Cower: {
+
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (!player) return;
 
         auto distance = actor->GetPosition().GetDistance(player->GetPosition());
         auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
-        constexpr float abandonTime = 90.0f / 360.0f;
+        constexpr float abandonTime = 40.0f / 360.0f;
 
-        const bool playerGone = distance >= 4000.0f;
+        const bool playerGone = distance >= 1000.0f;
         const bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
 
         if ((playerGone || timeout) && !state.playerInteracted)
@@ -143,6 +141,7 @@ namespace SG::Systems::State {
       }
 
       case YieldState::Recover: {
+
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (!player) return;
 

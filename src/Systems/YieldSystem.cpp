@@ -16,10 +16,7 @@
 namespace SG::Systems::Yield {
 
   bool CanYield(RE::Actor* actor) {
-    if (!actor || !AI::IsValidActor(actor) || !AI::IsHumanoid(actor))
-      return false;
-
-    return true;
+    return actor && AI::IsValidActor(actor) && AI::IsHumanoid(actor);
   }
 
   bool HasYielded(RE::Actor* actor) {
@@ -42,13 +39,11 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    logger::info("{} entered Bleedout state.", actor->GetName());
+    actor->NotifyAnimationGraph("BleedoutStart");
 
     Systems::Alias::Assign(actor);
     Systems::Combat::StopCombat(actor);
     Systems::State::Set(actor, YieldState::Bleedout);
-
-    actor->NotifyAnimationGraph("BleedoutStart");
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
@@ -58,16 +53,14 @@ namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return;
-
-    logger::info("{} entered Flee state.", actor->GetName());
+    actor->NotifyAnimationGraph("BleedoutStop");
 
     Systems::State::Set(actor, YieldState::Flee);
 
-    state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    if (!state) return;
 
-    actor->NotifyAnimationGraph("BleedoutStop");
+    state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
     actor->EvaluatePackage(true);
   }
@@ -75,15 +68,12 @@ namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
     if (!actor) return;
 
+    Systems::State::Set(actor, YieldState::Cower);
+
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    logger::info("{} entered Cower state.", actor->GetName());
-
-    Systems::State::Set(actor, YieldState::Cower);
-
     state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
     state->playerInteracted = false;
 
     actor->EvaluatePackage(true);
@@ -92,23 +82,15 @@ namespace SG::Systems::Yield {
   void EnterRecovery(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return;
-
-    logger::info("{} entered Recovery state.", actor->GetName());
+    actor->NotifyAnimationGraph("IdleDefaultActorState");
 
     Systems::State::Set(actor, YieldState::Recover);
-
-    actor->NotifyAnimationGraph("IdleDefaultActorState");
 
     actor->EvaluatePackage(true);
   }
 
   void EnterLastStand(RE::Actor* actor) {
     if (!actor) return;
-
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return;
 
     Systems::Alias::Release(actor);   // CAREFUL!!
     Systems::Combat::StartCombat(actor);
