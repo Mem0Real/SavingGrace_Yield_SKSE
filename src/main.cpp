@@ -2,6 +2,7 @@
 
 #include "Core/Events.h"
 #include "Forms/FormLocator.h"
+#include "Hooks/ActivateTextHook.h"
 #include "Systems/AliasSystem.h"
 #include "Systems/SchedulerSystem.h"
 
@@ -17,6 +18,8 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
   Core::Events::Register();
   Systems::Alias::Initialize();
   Systems::Scheduler::Start();
+
+  Hooks::ActivateTextHook::Install();
 }
 
 

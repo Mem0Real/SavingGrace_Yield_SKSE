@@ -89,7 +89,7 @@ namespace SG::Systems::Yield {
     actor->EvaluatePackage(true);
   }
 
-  void EnterRecover(RE::Actor* actor) {
+  void EnterRecovery(RE::Actor* actor) {
     if (!actor) return;
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);

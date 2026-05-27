@@ -6,6 +6,7 @@
 #include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/YieldSystem.h"
+#include "Systems/InteractionSystem.h"
 
 namespace SG::Systems::State {
   void Set(RE::Actor* actor, YieldState state) {
@@ -31,9 +32,9 @@ namespace SG::Systems::State {
     //   actor->AddToFaction(faction, static_cast<int8_t>(state));
     // }
 
-    logger::info("{} changed rank to {}", actor->GetName(), actor->GetFactionRank(faction, false));
-
     // actor->EvaluatePackage(true);
+
+    logger::info("{} changed rank to {}", actor->GetName(), actor->GetFactionRank(faction, false));
   }
 
   void Unset(RE::Actor* actor, bool dead) {
@@ -78,6 +79,12 @@ namespace SG::Systems::State {
   void Update(RE::Actor* actor, ActorState& state) {
     if (!actor || state.actorState == YieldState::LastStand)
       return;
+
+    // actor->SetActivationBlocked(Systems::Interaction::IsInteractionBlocked(actor));
+    actor->SetActivationBlocked(
+      state.actorState == YieldState::Bleedout ||
+      state.actorState == YieldState::Cower
+    );
 
     switch(state.actorState) {
 
@@ -130,7 +137,7 @@ namespace SG::Systems::State {
         const bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
 
         if ((playerGone || timeout) && !state.playerInteracted)
-          Systems::Yield::EnterRecover(actor);
+          Systems::Yield::EnterRecovery(actor);
 
         break;
       }

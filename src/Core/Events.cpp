@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "Core/Events.h"
+#include "Events/InputEventHandler.h"
 #include "Events/HitEventHandler.h"
 
 namespace SG::Core {
@@ -9,5 +10,8 @@ namespace SG::Core {
     if (!source) return;
 
     source->AddEventSink(SG::Events::HitEventHandler::GetSingleton());
+
+    if (auto* input = RE::BSInputDeviceManager::GetSingleton())
+      input->AddEventSink(SG::Events::InputEventHandler::GetSingleton());
   }
 }

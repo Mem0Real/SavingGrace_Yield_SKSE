@@ -40,7 +40,7 @@ namespace SG::Systems::Delay {
 
   void DelayedRecover(RE::Actor* actor, float seconds) {
     RunDelayed(actor, seconds, [](RE::Actor* actor) {
-      Systems::Yield::EnterRecover(actor);
+      Systems::Yield::EnterRecovery(actor);
     });
   }
 }
