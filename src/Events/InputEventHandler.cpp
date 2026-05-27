@@ -44,6 +44,12 @@ namespace SG::Events {
 
         player->UpdateCrosshairs();
       }
+
+      // Activate
+      if (key == 18) {
+        Systems::Interaction::HandleInteraction(actor);
+        return RE::BSEventNotifyControl::kContinue;
+      }
     }
 
     return RE::BSEventNotifyControl::kContinue;

@@ -4,6 +4,7 @@
 
 #include "Registry/RuntimeCache.h"
 #include "Systems/InputSystem.h"
+#include "Systems/OutcomeSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Systems::Interaction {
@@ -21,30 +22,18 @@ namespace SG::Systems::Interaction {
     using Systems::Input::Modifier;
 
     switch (Systems::Input::GetModifier()) {
-      case Modifier::Execute:
-        return Intent::Execute;
-
-      case Modifier::Confiscate:
-        return Intent::Confiscate;
-
-      default:
-        return Intent::Spare;
+      case Modifier::Execute: return Intent::Execute;
+      case Modifier::Confiscate: return Intent::Confiscate;
+      default: return Intent::Spare;
     }
   }
 
   const char* GetPrompt() {
     switch (GetIntent()) {
-      case Intent::Spare:
-        return "Spare";
-
-      case Intent::Confiscate:
-        return "Confiscate";
-
-      case Intent::Execute:
-        return "Execute";
-
-      default:
-        return "";
+      case Intent::Spare: return "Spare";
+      case Intent::Confiscate: return "Confiscate";
+      case Intent::Execute: return "Execute";
+      default: return "";
     }
   }
 
@@ -53,17 +42,21 @@ namespace SG::Systems::Interaction {
 
     switch (GetIntent()) {
       case Intent::Spare:
-        Systems::Yield::EnterRecovery(actor);
+        Systems::Outcome::Spare(actor);
         break;
 
       case Intent::Confiscate:
-        Systems::Yield::EnterRecovery(actor);
-        // Confiscation Logic
+        Systems::Outcome::Confiscate(actor);
         break;
 
       case Intent::Execute:
-        actor->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
+        Systems::Outcome::Execute(actor);
         break;
     }
+
+    auto* player = RE::PlayerCharacter::GetSingleton();
+    if (player) player->UpdateCrosshairs();
+
+    actor->EvaluatePackage(true);
   }
 }
