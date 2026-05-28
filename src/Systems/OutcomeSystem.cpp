@@ -54,6 +54,13 @@ namespace SG::Systems {
           nullptr,
           player
         );
+
+        RE::SendHUDMessage::ShowInventoryChangeMessage(
+          entry.item,
+          entry.count,
+          true,
+          true
+        );
       }
 
       Yield::EnterRecovery(actor);

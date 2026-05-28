@@ -7,4 +7,5 @@ namespace RE {
 namespace SG::Systems::Combat {
   void StartCombat(RE::Actor* actor);
   void StopCombat(RE::Actor* actor);
+  void FlushNearbyCombat(RE::Actor* target);
 }

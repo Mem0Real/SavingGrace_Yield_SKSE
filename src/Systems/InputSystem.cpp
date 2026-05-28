@@ -7,8 +7,6 @@ namespace SG::Systems::Input {
     auto* player = RE::PlayerCharacter::GetSingleton();
     if (!player) return Modifier::None;
 
-    logger::info("[InputSystem] {}", executeHeld);
-
     if (executeHeld)
       return Modifier::Execute;
 

@@ -20,4 +20,27 @@ namespace SG::Systems::Combat {
 
     // actor->EvaluatePackage();
   }
+
+  void FlushNearbyCombat(RE::Actor* target) {
+    if (!target) return;
+
+    auto* processLists = RE::ProcessLists::GetSingleton();
+    if (!processLists) return;
+
+    for (auto& handle : processLists->highActorHandles) {
+
+      auto ref = handle.get().get();
+      auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
+
+      if (!actor || actor == target)
+        continue;
+
+      if (!actor->IsHostileToActor(target))
+        continue;
+
+      StopCombat(actor);
+
+      actor->EvaluatePackage(true);
+    }
+  }
 }

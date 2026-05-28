@@ -47,6 +47,11 @@ namespace SG::Systems::Yield {
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
+    // Turn nearby npcs non-hostil
+    Delay::DelayedCall(actor, 0.5f / 3600.0f, [](RE::Actor* target) {
+      Combat::FlushNearbyCombat(target);
+    });
+
     actor->EvaluatePackage(true);
   }
 

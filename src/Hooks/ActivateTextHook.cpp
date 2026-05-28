@@ -6,10 +6,9 @@
 #include "Registry/RuntimeCache.h"
 #include "Systems/InteractionSystem.h"
 #include "Systems/InputSystem.h"
-#include "Util/Util.h"
 
 namespace SG::Hooks {
-  bool ActivateTextHook::Thunk(
+  bool ActivateText::Thunk(
     RE::TESBoundObject*,
     RE::TESObjectREFR* a_target,
     RE::BSString& a_dest
@@ -46,7 +45,7 @@ namespace SG::Hooks {
     return func(nullptr, a_target, a_dest);
   }
 
-  void ActivateTextHook::Install() {
-    stl::write_vfunc <RE::TESNPC, ActivateTextHook>();
+  void ActivateText::Install() {
+    stl::write_vfunc <RE::TESNPC, ActivateText>();
   }
 }

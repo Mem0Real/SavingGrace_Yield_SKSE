@@ -19,7 +19,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
   Systems::Alias::Initialize();
   Systems::Scheduler::Start();
 
-  Hooks::ActivateTextHook::Install();
+  Hooks::ActivateText::Install();
 }
 
 
@@ -27,5 +27,6 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SKSE::Init(skse);
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
 
+  SKSE::AllocTrampoline(1 << 7);
   return true;
 }
