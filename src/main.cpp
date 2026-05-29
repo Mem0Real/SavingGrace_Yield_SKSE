@@ -3,6 +3,7 @@
 #include "Core/Events.h"
 #include "Forms/FormLocator.h"
 #include "Hooks/ActivateTextHook.h"
+#include "Hooks/HostilityHook.h"
 #include "Systems/AliasSystem.h"
 #include "Systems/SchedulerSystem.h"
 
@@ -22,11 +23,13 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
   Hooks::ActivateText::Install();
 }
 
-
 SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SKSE::Init(skse);
+  SKSE::AllocTrampoline(64);
+
+  SG::Hooks::Hostility::Install();
+
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
 
-  SKSE::AllocTrampoline(1 << 7);
   return true;
 }

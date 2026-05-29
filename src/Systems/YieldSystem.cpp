@@ -41,15 +41,23 @@ namespace SG::Systems::Yield {
     // actor->SetActivationBlocked(true);
     actor->NotifyAnimationGraph("BleedoutStart");
 
+    // Ghost Flash
+    // actor->GetActorRuntimeData().boolBits.set(RE::Actor::BOOL_BITS::kGhost);
+    // actor->SetObjectFlag(RE::TESObjectREFR::RecordFlags::kGhost, true);
+
     Systems::Alias::Assign(actor);
     Systems::Combat::StopCombat(actor);
     Systems::State::Set(actor, YieldState::Bleedout);
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
-    // Turn nearby npcs non-hostil
+    // Turn nearby npcs non-hostile
     Delay::DelayedCall(actor, 0.5f / 3600.0f, [](RE::Actor* target) {
       Combat::FlushNearbyCombat(target);
+
+      // target->GetActorRuntimeData().boolBits.reset(RE::Actor::BOOL_BITS::kGhost);
+      // actor->SetObjectFlag(RE::TESObjectREFR::RecordFlags::kGhost, false);
+      target->EvaluatePackage(true);
     });
 
     actor->EvaluatePackage(true);

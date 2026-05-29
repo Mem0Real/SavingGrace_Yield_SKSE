@@ -19,6 +19,7 @@ namespace SG::Systems::Combat {
     actor->StopAlarmOnActor();
 
     // actor->EvaluatePackage();
+    logger::info("Stopped combat for {}", actor->GetName());
   }
 
   void FlushNearbyCombat(RE::Actor* target) {
@@ -28,18 +29,21 @@ namespace SG::Systems::Combat {
     if (!processLists) return;
 
     for (auto& handle : processLists->highActorHandles) {
-
       auto ref = handle.get().get();
       auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
 
       if (!actor || actor == target)
         continue;
 
-      if (!actor->IsHostileToActor(target))
-        continue;
+      RE::Actor* currentTarget = nullptr;
+
+      if (auto targetHandle = actor->GetActorRuntimeData().currentCombatTarget)
+        currentTarget = targetHandle.get().get();
+
+      // If they aren't actively targeting the yielded NPC, skip
+      if (currentTarget != target) continue;
 
       StopCombat(actor);
-
       actor->EvaluatePackage(true);
     }
   }

@@ -10,7 +10,7 @@ set_warnings("allextra")
 
 set_policy("package.requires_lock", true)
 
-add_requires("simpleini")
+add_requires("simpleini", "minhook")
 
 -- Available modes: debug, releasedbg, release
 add_rules("mode.debug", "mode.releasedbg", "mode.release")
@@ -21,7 +21,7 @@ target("SavingGrace_Yield_SKSE")
 set_kind("shared")
 add_deps("commonlibsse-ng")
 
-add_packages("simpleini")
+add_packages("simpleini", "minhook")
 
 add_rules("commonlibsse-ng.plugin", {
   name = "SavingGrace_Yield_SKSE",
