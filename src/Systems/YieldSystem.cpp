@@ -1,5 +1,8 @@
 #include "pch.h"
 
+#include <RE/S/SkyrimVM.h>
+#include <RE/I/IStackCallbackFunctor.h>
+
 #include "Systems/YieldSystem.h"
 
 #include "AI/ActorFilter.h"
@@ -38,12 +41,20 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    // actor->SetActivationBlocked(true);
     actor->NotifyAnimationGraph("BleedoutStart");
 
-    // Ghost Flash
-    // actor->GetActorRuntimeData().boolBits.set(RE::Actor::BOOL_BITS::kGhost);
-    // actor->SetObjectFlag(RE::TESObjectREFR::RecordFlags::kGhost, true);
+    // --- THE FIX: Explicit cast to RE::VMTypeID ---
+    auto skyrimVM = RE::SkyrimVM::GetSingleton();
+    auto vm = skyrimVM ? skyrimVM->impl : nullptr;
+    if (vm) {
+      // Cast the FormType to VMTypeID so the handle policy recognizes it
+      auto typeID = static_cast<RE::VMTypeID>(actor->GetFormType());
+      auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, actor);
+
+      RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
+      auto args = RE::MakeFunctionArguments(true);
+      vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
+    }
 
     Systems::Alias::Assign(actor);
     Systems::Combat::StopCombat(actor);
@@ -51,13 +62,20 @@ namespace SG::Systems::Yield {
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
-    // Turn nearby npcs non-hostile
-    Delay::DelayedCall(actor, 0.5f / 3600.0f, [](RE::Actor* target) {
+    Delay::DelayedCall(actor, 0.5f / 3600.0f, [actor](RE::Actor* target) {
       Combat::FlushNearbyCombat(target);
 
-      // target->GetActorRuntimeData().boolBits.reset(RE::Actor::BOOL_BITS::kGhost);
-      // actor->SetObjectFlag(RE::TESObjectREFR::RecordFlags::kGhost, false);
-      target->EvaluatePackage(true);
+      // --- CLEANUP: Explicit cast to RE::VMTypeID here as well ---
+      auto skyrimVM = RE::SkyrimVM::GetSingleton();
+      auto vm = skyrimVM ? skyrimVM->impl : nullptr;
+      if (vm) {
+        auto typeID = static_cast<RE::VMTypeID>(target->GetFormType());
+        auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, target);
+
+        RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
+        auto args = RE::MakeFunctionArguments(false);
+        vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
+      }
     });
 
     actor->EvaluatePackage(true);
@@ -95,7 +113,6 @@ namespace SG::Systems::Yield {
   void EnterRecovery(RE::Actor* actor) {
     if (!actor) return;
 
-    // actor->SetActivationBlocked(false);
     // actor->NotifyAnimationGraph("IdleDefaultActorState");
 
     Systems::State::Set(actor, YieldState::Recover);
@@ -106,7 +123,6 @@ namespace SG::Systems::Yield {
   void EnterLastStand(RE::Actor* actor) {
     if (!actor) return;
 
-    // actor->SetActivationBlocked(false);
 
     Systems::Alias::Release(actor);   // CAREFUL!!
     Systems::Combat::StartCombat(actor);
@@ -122,8 +138,6 @@ namespace SG::Systems::Yield {
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
-
-    actor->SetActivationBlocked(false);
 
     Systems::State::Unset(actor);
   }

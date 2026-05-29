@@ -69,10 +69,10 @@ namespace SG::Hooks {
 
     // 3. Enable the Detour
     if (MH_EnableHook(reinterpret_cast<void*>(targetFunc.address())) != MH_OK) {
-      logger::error("Failed to enable MinHook for IsHostileToActor!");
+      logger::error("Failed to enable MinHook for CanAttackActor!");
       return;
     }
 
-    logger::info("Successfully detoured IsHostileToActor at address: {:X}", targetFunc.address());
+    logger::info("Successfully detoured CanAttackActor at address: {:X}", targetFunc.address());
   }
 }
