@@ -1,8 +1,9 @@
 #pragma once
 
 namespace SG::Serialization {
-  static void Save(SKSE::SerializationInterface* intfc);
-  static void Load(SKSE::SerializationInterface* intfc);
+  void Save(SKSE::SerializationInterface* intfc);
+  void Load(SKSE::SerializationInterface* intfc);
+  void Revert(SKSE::SerializationInterface* intfc);
 
   void Register();
 }

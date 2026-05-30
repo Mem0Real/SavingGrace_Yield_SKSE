@@ -30,22 +30,33 @@ namespace SG::Serialization {
 
     std::uint32_t count = static_cast<std::uint32_t>(states.size());
 
-    intfc->OpenRecord(kRecordType, kVersion);
-    intfc->WriteRecordData(count);
+    if (!intfc->OpenRecord(kRecordType, kVersion)){
+      logger::error("Failed to open serialization record.");
+      return;
+    }
+
+    if (!intfc->WriteRecordData(count)) {
+      logger::error("Failed to write actor count.");
+      return;
+    }
 
     for (auto& [formID, state] : states) {
       SavedActorState data {
         formID,
         static_cast<std::uint8_t>(state.actorState),
-        state.postYieldHits,
         state.fleeChaseTicks,
+        state.postYieldHits,
         state.playerInteracted,
         state.nextStateGameTime,
         state.fleeStartTime,
         state.cowerStartTime
       };
 
-      intfc->WriteRecordData(data);
+      if (!intfc->WriteRecordData(data)) {
+        logger::error("Failed to write actor data.");
+        return;
+      }
+
     }
 
     logger::info("Saved {} yielded actors", count);
@@ -59,16 +70,23 @@ namespace SG::Serialization {
     std::uint32_t length;
 
     while (intfc->GetNextRecordInfo(type, version, length)) {
+      if (version != kVersion) {
+        logger::warn("Unsupported serialization version {}", version);
+        continue;
+      }
+
       if (type != kRecordType) continue;
 
       std::uint32_t count;
 
-      intfc->ReadRecordData(count);
+      if (!intfc->ReadRecordData(count))
+        return;
 
       for (std::uint32_t i = 0; i < count; i++) {
         SavedActorState data;
 
-        intfc->ReadRecordData(data);
+        if (!intfc->ReadRecordData(data))
+          break;
 
         RE::FormID resolvedFormID;
 
@@ -93,6 +111,11 @@ namespace SG::Serialization {
     logger::info("Loaded actor states");
   }
 
+  void Revert(SKSE::SerializationInterface*) {
+    Registry::RuntimeCache::Clear();
+
+    logger::info("Serialization Reverted.");
+  }
 
   void Register() {
     auto* serialization = SKSE::GetSerializationInterface();
@@ -100,6 +123,7 @@ namespace SG::Serialization {
     serialization->SetUniqueID('SGYD');
     serialization->SetSaveCallback(Save);
     serialization->SetLoadCallback(Load);
+    serialization->SetRevertCallback(Revert);
 
     logger::info("Serialization Registered.");
   }
