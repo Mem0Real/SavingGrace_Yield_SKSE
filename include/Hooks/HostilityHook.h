@@ -3,13 +3,13 @@
 namespace SG::Hooks {
 
   class Hostility {
-  public:
-    using IsHostileToActor_t = bool(*)(RE::Actor* a_this, RE::Actor* a_target);
+    public:
+      using HostilityFunc = bool(__fastcall*)(void*, void*);
 
-    static bool IsHostileToActorHook (RE::Actor* a_this, RE::Actor* a_target);
+      static inline HostilityFunc g_original = nullptr;
 
-    static inline IsHostileToActor_t _IsHostileToActor{ nullptr };
+      static bool __fastcall Hook_Hostility(void* a1, void* a2);
 
-    static void Install();
+      static void Install();
   };
 }
