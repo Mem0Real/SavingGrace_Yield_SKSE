@@ -2,15 +2,17 @@
 
 #include "Data/YieldType.h"
 
-inline bool IsYieldedState(SG::YieldState state) {
-  switch (state) {
-    case SG::YieldState::Bleedout:
-    case SG::YieldState::Flee:
-    case SG::YieldState::Cower:
-    case SG::YieldState::Recover:
+namespace SG::YieldUtils {
+  inline bool IsYieldedState(SG::YieldState state) {
+    switch (state) {
+      case SG::YieldState::Bleedout:
+      case SG::YieldState::Flee:
+      case SG::YieldState::Cower:
+      case SG::YieldState::Recover:
       return true;
 
-    default:
+      default:
       return false;
+    }
   }
 }
