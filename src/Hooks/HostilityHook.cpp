@@ -1,58 +1,71 @@
 #include "pch.h"
 
 #include "Hooks/HostilityHook.h"
-#include "Util/YieldUtils.h"
+
+#include "AI/ActorFilter.h"
 #include "Registry/RuntimeCache.h"
+#include "Utils/YieldUtils.h"
 
 namespace SG::Hooks {
+  using namespace Utils::YieldUtils;
 
- bool __fastcall Hostility::Hook_Hostility(RE::Actor* a_this, RE::Actor* a_target, int unk_int, uint8_t unk_uint8_t) {
-    if (!a_this || !a_target) return false;
+  bool __fastcall Hostility::Hook_Hostility(RE::Actor* a_this, RE::Actor* a_target, int a_relationship, uint8_t a_flag) {
+    if (!a_this || !a_target || AI::IsCreature(a_this) || AI::IsCreature(a_target))
+      return g_original(a_this, a_target, a_relationship, a_flag);
 
-    logger::info(
-        "Hostility check {:08X} -> {:08X}",
-        a_this->GetFormID(),
-        a_target->GetFormID()
-    );
+    bool thisYielded = IsYielded(a_this);
+    bool targetYielded = IsYielded(a_target);
 
-    auto* state1 = Registry::RuntimeCache::GetActorState(a_this);
-    auto* state2 = Registry::RuntimeCache::GetActorState(a_target);
+    // Both yielded
+    if (thisYielded && targetYielded)
+      return false;
 
-    if (!state1 && !state2)
-      return g_original(a_this, a_target, unk_int, unk_uint8_t);
+    // Only one yielded
+    if (thisYielded || targetYielded) {
+      RE::Actor* yieldedActor = thisYielded ? a_this : a_target;
+      RE::Actor* otherActor = thisYielded ? a_target : a_this;
 
-    if ((state1 && YieldUtils::IsYieldedState(state1->actorState) ||
-      state2 && YieldUtils::IsYieldedState(state2->actorState))) {
-      logger::info(
-        "Blocked hostility {:08X} -> {:08X}",
-        a_this->GetFormID(),
-        a_target->GetFormID()
-      );
+      if (IsYieldedGuard(yieldedActor)) {
+        auto reaction = otherActor->GetFactionReaction(yieldedActor);
+
+        if (reaction == RE::FIGHT_REACTION::kEnemy)
+          return true;
+      }
 
       return false;
     }
 
-    // TEMP TEST
-    // return true;
-
-    return g_original(a_this, a_target, unk_int, unk_uint8_t);
+    return g_original(a_this, a_target, a_relationship, a_flag);
   }
 
   void Hostility::Install() {
-    MH_Initialize();
+    if (MH_Initialize() != MH_OK &&
+      MH_Initialize() != MH_ERROR_ALREADY_INITIALIZED) {
+        logger::error("Failed to initialize MinHook");
+        return;
+      }
+
+    // REL::Relocation<std::uintptr_t> target{
+    //   REL::ID(795210)
+    // };
 
     uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandle(nullptr));
+    uintptr_t target = base + 0x6796B0;
 
-    uintptr_t target = base + 0x6796B0; // placeholder for now
+    if (MH_CreateHook(
+      reinterpret_cast<void*>(target),
+      reinterpret_cast<void*>(&Hostility::Hook_Hostility),
+      reinterpret_cast<void**>(&g_original)) != MH_OK)
+    {
+      logger::error("Failed to create hostility hook");
+      return;
+    }
 
-    MH_CreateHook(
-      reinterpret_cast<LPVOID>(target),
-      reinterpret_cast<LPVOID>(&Hostility::Hook_Hostility),
-      reinterpret_cast<LPVOID*>(&g_original)
-    );
+    if (MH_EnableHook(reinterpret_cast<void*>(target)) != MH_OK) {
+      logger::error("Failed to enable hostility hook");
+      return;
+    }
 
-    MH_EnableHook(reinterpret_cast<LPVOID>(target));
-
-    logger::info("installing hostility hook");
+    logger::info("Hostility hook installed at {:X}", target);
   }
 }

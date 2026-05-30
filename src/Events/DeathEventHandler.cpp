@@ -20,7 +20,6 @@ namespace SG::Events {
 
     auto* actor = event->actorDying->As<RE::Actor>();
     if (!actor) return RE::BSEventNotifyControl::kContinue;
-      return RE::BSEventNotifyControl::kContinue;
 
     auto* killer = event->actorKiller->As<RE::Actor>();
     if(!killer || killer != RE::PlayerCharacter::GetSingleton())

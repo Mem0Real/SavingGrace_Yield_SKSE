@@ -23,4 +23,10 @@ namespace SG::AI {
 
     return !IsHumanoid(actor);
   }
+
+  bool IsGuard(RE::Actor* actor) {
+    if (!actor) return false;
+
+    return actor->IsGuard();
+  }
 }

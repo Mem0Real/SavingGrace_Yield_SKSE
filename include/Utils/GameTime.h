@@ -1,6 +1,6 @@
 #pragma once
 
-namespace SG::Util {
+namespace SG::Utils {
   namespace GameTime {
     float GetRuntime();
   }

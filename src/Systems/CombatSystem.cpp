@@ -2,7 +2,7 @@
 
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Util/GameTime.h"
+#include "Utils/GameTime.h"
 
 namespace SG::Systems::Combat {
   void StartCombat(RE::Actor* actor) {

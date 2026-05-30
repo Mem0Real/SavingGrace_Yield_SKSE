@@ -43,7 +43,8 @@ namespace SG::Systems::Yield {
 
     actor->NotifyAnimationGraph("BleedoutStart");
 
-    // --- THE FIX: Explicit cast to RE::VMTypeID ---
+    // Flash ghost state to yielding actor so that nearby
+    // npcs stop attacking him/her
     auto skyrimVM = RE::SkyrimVM::GetSingleton();
     auto vm = skyrimVM ? skyrimVM->impl : nullptr;
     if (vm) {
@@ -63,9 +64,11 @@ namespace SG::Systems::Yield {
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
     Delay::DelayedCall(actor, 0.5f / 3600.0f, [actor](RE::Actor* target) {
-      Combat::FlushNearbyCombat(target);
 
-      // --- CLEANUP: Explicit cast to RE::VMTypeID here as well ---
+      // TODO make sure we can't make this one better
+      // feels expensive no?
+      Combat::FlushNearbyCombat(target); // Flush nearby hostiles jic?
+
       auto skyrimVM = RE::SkyrimVM::GetSingleton();
       auto vm = skyrimVM ? skyrimVM->impl : nullptr;
       if (vm) {
