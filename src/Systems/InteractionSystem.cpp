@@ -73,7 +73,7 @@ namespace SG::Systems {
       }
 
       auto* state = Registry::RuntimeCache::GetActorState(actor);
-      state->playerInteracted = true;
+      if(state) state->playerInteracted = true;
 
       Systems::Cleanup::Combat(actor);
       Systems::Cleanup::UI(actor);

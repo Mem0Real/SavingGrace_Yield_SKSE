@@ -58,16 +58,16 @@ namespace SG::Systems::State {
     // actor->EvaluatePackage();
   }
 
-  void ResetStates(RE::Actor* actor) {
-    if (!actor) return;
+  // void ResetStates(RE::Actor* actor) {
+  //   if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return;
+  //   auto* state = Registry::RuntimeCache::GetActorState(actor);
+  //   if (!state) return;
 
-    state->nextStateGameTime = 0.0f;
-    state->fleeStartTime = 0.0f;
-    state->cowerStartTime = 0.0f;
+  //   state->nextStateGameTime = 0.0f;
+  //   state->fleeStartTime = 0.0f;
+  //   state->cowerStartTime = 0.0f;
 
-    state->playerInteracted = false;
-  }
+  //   state->playerInteracted = false;
+  // }
 }

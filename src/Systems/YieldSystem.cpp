@@ -110,7 +110,7 @@ namespace SG::Systems::Yield {
     if (!state) return;
 
     state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-    state->playerInteracted = false;
+    // state->playerInteracted = false;
 
     logger::info("Is {} in combat: {}", actor->GetName(), actor->IsInCombat());
     actor->EvaluatePackage(true);

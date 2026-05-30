@@ -46,7 +46,7 @@ namespace SG::Registry {
     state->fleeStartTime = 0.0f;
     state->cowerStartTime = 0.0f;
 
-    state->playerInteracted = false;
+    // state->playerInteracted = false;
   }
 
   void RuntimeCache::RemoveActorState(RE::Actor* actor) {

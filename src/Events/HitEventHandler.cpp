@@ -62,6 +62,11 @@ namespace SG::Events {
             Registry::RuntimeCache::ResetState(target);
             state->fleeChaseTicks++;
 
+            if (state->fleeChaseTicks >= 2) {
+              Systems::Yield::EnterLastStand(target);
+              return RE::BSEventNotifyControl::kContinue;
+            }
+
             Systems::Yield::EnterFlee(target);
             return RE::BSEventNotifyControl::kContinue;
 
