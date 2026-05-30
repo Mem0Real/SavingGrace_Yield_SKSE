@@ -11,7 +11,7 @@ namespace SG {
   enum class YieldState : uint8_t;
 }
 
-namespace SG::Systems::State {
+namespace SG::Systems::Faction {
   void Set(RE::Actor* actor, YieldState state);
   void Unset(RE::Actor* actor, bool dead = false);
 

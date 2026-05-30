@@ -13,7 +13,7 @@
 #include "Systems/CombatSystem.h"
 #include "Systems/DelaySystem.h"
 #include "Systems/PackageSystem.h"
-#include "Systems/StateSystem.h"
+#include "Systems/FactionSystem.h"
 
 namespace SG::Systems::Yield {
 
@@ -59,7 +59,7 @@ namespace SG::Systems::Yield {
 
     Systems::Alias::Assign(actor);
     Systems::Combat::StopCombat(actor);
-    Systems::State::Set(actor, YieldState::Bleedout);
+    Systems::Faction::Set(actor, YieldState::Bleedout);
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
@@ -89,7 +89,7 @@ namespace SG::Systems::Yield {
 
     actor->NotifyAnimationGraph("BleedoutStop");
 
-    Systems::State::Set(actor, YieldState::Flee);
+    Systems::Faction::Set(actor, YieldState::Flee);
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
@@ -102,7 +102,7 @@ namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
     if (!actor) return;
 
-    Systems::State::Set(actor, YieldState::Cower);
+    Systems::Faction::Set(actor, YieldState::Cower);
 
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
@@ -118,7 +118,7 @@ namespace SG::Systems::Yield {
 
     // actor->NotifyAnimationGraph("IdleDefaultActorState");
 
-    Systems::State::Set(actor, YieldState::Recover);
+    Systems::Faction::Set(actor, YieldState::Recover);
 
     actor->EvaluatePackage(true);
   }
@@ -130,8 +130,8 @@ namespace SG::Systems::Yield {
     Systems::Alias::Release(actor);   // CAREFUL!!
     Systems::Combat::StartCombat(actor);
 
-    Systems::State::Set(actor, YieldState::LastStand);
-    Systems::State::Unset(actor);
+    Systems::Faction::Set(actor, YieldState::LastStand);
+    Systems::Faction::Unset(actor);
 
     actor->EvaluatePackage(true);
   }
@@ -142,6 +142,6 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::GetActorState(actor);
     if (!state) return;
 
-    Systems::State::Unset(actor);
+    Systems::Faction::Unset(actor);
   }
 }

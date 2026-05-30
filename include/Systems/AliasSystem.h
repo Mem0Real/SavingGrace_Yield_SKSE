@@ -6,9 +6,11 @@ namespace RE {
 }
 
 namespace SG::Systems::Alias {
-    bool Initialize();
-    bool Assign(RE::Actor* actor);
-    void Release(RE::Actor* actor);
+  bool Initialize();
+  bool Assign(RE::Actor* actor);
+  void Release(RE::Actor* actor);
 
-    RE::BGSRefAlias* GetAlias(uint32_t index);
+  RE::BGSRefAlias* GetAlias(uint32_t index);
+
+  void Restore();
 }

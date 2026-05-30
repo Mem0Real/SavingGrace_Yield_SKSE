@@ -25,7 +25,7 @@ namespace SG::Serialization {
     float cowerStartTime;
   };
 
-  static void Save(SKSE::SerializationInterface* intfc) {
+  void Save(SKSE::SerializationInterface* intfc) {
     auto& states = Registry::RuntimeCache::GetActorStates();
 
     std::uint32_t count = static_cast<std::uint32_t>(states.size());
@@ -51,7 +51,7 @@ namespace SG::Serialization {
     logger::info("Saved {} yielded actors", count);
   }
 
-  static void Load(SKSE::SerializationInterface* intfc) {
+  void Load(SKSE::SerializationInterface* intfc) {
     Registry::RuntimeCache::Clear();
 
     std::uint32_t type;
@@ -72,7 +72,7 @@ namespace SG::Serialization {
 
         RE::FormID resolvedFormID;
 
-        if (!intfc->ResolvedFormID(data.formID, resolvedFormID))
+        if (!intfc->ResolveFormID(data.formID, resolvedFormID))
           continue;
 
         auto* actor = RE::TESForm::LookupByID<RE::Actor>(resolvedFormID);
@@ -82,10 +82,10 @@ namespace SG::Serialization {
 
         state->actorState = static_cast<YieldState>(data.yieldState);
         state->postYieldHits = data.postYieldHits;
-        state->fleeChaseTicks = data.fleeTChaseTicks;
+        state->fleeChaseTicks = data.fleeChaseTicks;
         state->playerInteracted = data.playerInteracted;
         state->nextStateGameTime = data.nextStateGameTime;
-        state->fleeStartTime = data.fleseStartTime;
+        state->fleeStartTime = data.fleeStartTime;
         state->cowerStartTime = data.cowerStartTime;
       }
     }

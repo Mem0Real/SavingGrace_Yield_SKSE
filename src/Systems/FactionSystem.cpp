@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "Systems/StateSystem.h"
+#include "Systems/FactionSystem.h"
 
 #include "Data/YieldType.h"
 #include "Forms/FormLocator.h"
@@ -8,7 +8,7 @@
 #include "Systems/YieldSystem.h"
 #include "Systems/InteractionSystem.h"
 
-namespace SG::Systems::State {
+namespace SG::Systems::Faction {
   void Set(RE::Actor* actor, YieldState state) {
     if (!actor) return;
 

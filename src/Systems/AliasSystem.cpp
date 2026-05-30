@@ -2,6 +2,7 @@
 
 #include "Systems/AliasSystem.h"
 
+#include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 
 namespace SG::Systems::Alias {
@@ -76,5 +77,20 @@ namespace SG::Systems::Alias {
     if (index >= kMaxAliases) return nullptr;
 
     return aliases[index];
+  }
+
+  void Restore() {
+    Registry::RuntimeCache::ForEachActorState(
+      [](RE::Actor* actor, ActorState& state) {
+        if (!actor) return;
+
+        if (state.actorState == YieldState::None)
+          return;
+
+        Assign(actor);
+
+        actor->EvaluatePackage(true);
+      }
+    );
   }
 }

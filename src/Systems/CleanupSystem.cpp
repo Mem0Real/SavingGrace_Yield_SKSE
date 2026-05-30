@@ -7,7 +7,7 @@
 #include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/InputSystem.h"
-#include "Systems/StateSystem.h"
+#include "Systems/FactionSystem.h"
 
 namespace SG::Systems {
   namespace Cleanup {
@@ -47,7 +47,7 @@ namespace SG::Systems {
 
       Alias::Release(actor);
       Combat::StopCombat(actor);
-      State::Unset(actor, true);
+      Faction::Unset(actor, true);
 
       Input::executeHeld = false;
 
