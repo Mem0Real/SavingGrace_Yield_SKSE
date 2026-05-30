@@ -6,28 +6,30 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 
-namespace SG::Utils {
-  namespace YieldUtils {
-    bool IsYieldedState(YieldState state) {
-      switch (state) {
-        case YieldState::Bleedout:
-        case YieldState::Flee:
-        case YieldState::Cower:
-        case YieldState::Recover:
-        return true;
+namespace SG::Utils::YieldUtils {
+  bool IsYieldedState(YieldState state) {
+    switch (state) {
+      case YieldState::Bleedout:
+      case YieldState::Flee:
+      case YieldState::Cower:
+      case YieldState::Recover:
+      return true;
 
-        default:
-        return false;
-      }
+      default:
+      return false;
     }
+  }
 
-    bool IsYielded(RE::Actor* actor) {
-      auto* state = Registry::RuntimeCache::GetActorState(actor);
-      return state && IsYieldedState(state->actorState);
-    }
+  bool IsYielded(RE::Actor* actor) {
+    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    return state && IsYieldedState(state->actorState);
+  }
 
-    bool IsYieldedGuard(RE::Actor* actor) {
-      return IsYielded(actor) && AI::IsGuard(actor);
-    }
+  bool IsYieldedGuard(RE::Actor* actor) {
+    return IsYielded(actor) && AI::IsGuard(actor);
+  }
+
+  bool IsPlayerOrFollower(RE::Actor* actor) {
+    return actor == RE::PlayerCharacter::GetSingleton() || actor->IsPlayerTeammate();
   }
 }

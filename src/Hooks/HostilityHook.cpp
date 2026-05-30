@@ -26,10 +26,13 @@ namespace SG::Hooks {
       RE::Actor* otherActor = thisYielded ? a_target : a_this;
 
       if (IsYieldedGuard(yieldedActor)) {
-        auto reaction = otherActor->GetFactionReaction(yieldedActor);
+        logger::info("{} is a yielded guard", yieldedActor->GetName());
 
-        if (reaction == RE::FIGHT_REACTION::kEnemy)
-          return true;
+        if (IsPlayerOrFollower(otherActor))
+          return false;
+
+        logger::info("{} handle like a pro", yieldedActor->GetName());
+        return g_original(a_this, a_target, a_relationship, a_flag);
       }
 
       return false;
