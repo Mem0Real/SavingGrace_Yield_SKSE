@@ -9,7 +9,6 @@ namespace SG::Systems::Combat {
     if (!actor) return;
 
     actor->UpdateCombat();
-    // actor->EvaluatePackage(true);
   }
 
   void StopCombat(RE::Actor* actor) {
@@ -17,9 +16,6 @@ namespace SG::Systems::Combat {
 
     actor->StopCombat();
     actor->StopAlarmOnActor();
-
-    // actor->EvaluatePackage();
-    logger::info("Stopped combat for {}", actor->GetName());
   }
 
   void FlushNearbyCombat(RE::Actor* target) {

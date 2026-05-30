@@ -9,6 +9,8 @@
 
 #include "Registry/RuntimeCache.h"
 
+#include "Serialization/Serialization.h"
+
 #include "Systems/AliasSystem.h"
 #include "Systems/SchedulerSystem.h"
 
@@ -19,25 +21,22 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
     case SKSE::MessagingInterface::kDataLoaded:
       logger::info("Saving Grace - Yield loaded!");
 
-      Forms::LoadForms();
-
-      Core::Events::Register();
-
-      Systems::Alias::Initialize();
-      Systems::Scheduler::Start();
-
-      Hooks::ActivateText::Install();
+      SG::Core::Events::Register();
+      SG::Forms::LoadForms();
+      SG::Hooks::ActivateText::Install();
+      SG::Systems::Alias::Initialize();
+      SG::Systems::Scheduler::Start();
 
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
-      logger::info("Post load game.");
-      Registry::RuntimeCache::Clear();
+      logger::info("Post Load Game.");
+      SG::Registry::RuntimeCache::Clear();
       break;
 
     case SKSE::MessagingInterface::kNewGame:
       logger::info("New Game.");
-      Registry::RuntimeCache::Clear();
+      SG::Registry::RuntimeCache::Clear();
       break;
 
     default:
@@ -49,6 +48,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SKSE::Init(skse);
   SKSE::AllocTrampoline(64);
 
+  SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);

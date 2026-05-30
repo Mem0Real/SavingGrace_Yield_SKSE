@@ -3,8 +3,8 @@
 #include "Registry/RuntimeCache.h"
 #include "Data/ActorState.h"
 
-namespace SG::Registry {
-  ActorState* RuntimeCache::GetActorState(RE::Actor* actor) {
+namespace SG::Registry::RuntimeCache {
+  ActorState* GetActorState(RE::Actor* actor) {
     if (!actor) return nullptr;
 
     const RE::FormID formID = actor->GetFormID();
@@ -24,11 +24,11 @@ namespace SG::Registry {
     }
   }
 
-  std::unordered_map<RE::FormID, ActorState>& RuntimeCache::GetActorStates() {
+  std::unordered_map<RE::FormID, ActorState>& GetActorStates() {
     return actorStates;
   }
 
-  bool RuntimeCache::HasActorState(RE::Actor* actor) {
+  bool HasActorState(RE::Actor* actor) {
     if (!actor) return false;
 
     std::shared_lock lock(actorStateLock);
@@ -36,7 +36,7 @@ namespace SG::Registry {
     return actorStates.contains(actor->GetFormID());
   }
 
-  void RuntimeCache::ResetState(RE::Actor* actor) {
+  void ResetState(RE::Actor* actor) {
     if (!actor) return;
 
     auto* state = GetActorState(actor);
@@ -49,7 +49,19 @@ namespace SG::Registry {
     // state->playerInteracted = false;
   }
 
-  void RuntimeCache::RemoveActorState(RE::Actor* actor) {
+  void RestoreState(RE::FormID formID, const ActorState& state) {
+    std::unique_lock lock(actorStateLock);
+
+    actorStates[formID] = state;
+  }
+
+  void RestoreLoadedActors() {
+    for (std::uint32_t i = 0; i < actorStates.length; i++) {
+
+    }
+  }
+
+  void RemoveActorState(RE::Actor* actor) {
     if (!actor) return;
 
     std::unique_lock lock(actorStateLock);
@@ -57,7 +69,7 @@ namespace SG::Registry {
     actorStates.erase(actor->GetFormID());
   }
 
-  void RuntimeCache::Clear() {
+  void Clear() {
     std::unique_lock lock(actorStateLock);
 
     actorStates.clear();

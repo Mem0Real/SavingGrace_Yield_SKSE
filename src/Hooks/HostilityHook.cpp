@@ -26,12 +26,10 @@ namespace SG::Hooks {
       RE::Actor* otherActor = thisYielded ? a_target : a_this;
 
       if (IsYieldedGuard(yieldedActor)) {
-        logger::info("{} is a yielded guard", yieldedActor->GetName());
 
         if (IsPlayerOrFollower(otherActor))
           return false;
 
-        logger::info("{} handle like a pro", yieldedActor->GetName());
         return g_original(a_this, a_target, a_relationship, a_flag);
       }
 

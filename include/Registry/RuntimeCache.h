@@ -21,6 +21,8 @@ namespace SG::Registry {
       static void ResetState(RE::Actor* actor);
       static void Clear();
 
+      static void RestoreState(RE::FormID formID, const ActorState& state);
+
       template <class Fn>
       static void ForEachActorState(Fn&& fn) {
         std::shared_lock lock(actorStateLock);

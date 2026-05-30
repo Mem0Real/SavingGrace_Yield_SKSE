@@ -81,7 +81,6 @@ namespace SG::Systems::Yield {
       }
     });
 
-    logger::info("Is {} in combat: {}", actor->GetName(), actor->IsInCombat());
     actor->EvaluatePackage(true);
   }
 
@@ -97,7 +96,6 @@ namespace SG::Systems::Yield {
 
     state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
-    logger::info("Is {} in combat: {}", actor->GetName(), actor->IsInCombat());
     actor->EvaluatePackage(true);
   }
 
@@ -112,7 +110,6 @@ namespace SG::Systems::Yield {
     state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
     // state->playerInteracted = false;
 
-    logger::info("Is {} in combat: {}", actor->GetName(), actor->IsInCombat());
     actor->EvaluatePackage(true);
   }
 
@@ -123,7 +120,6 @@ namespace SG::Systems::Yield {
 
     Systems::State::Set(actor, YieldState::Recover);
 
-    logger::info("Is {} in combat: {}", actor->GetName(), actor->IsInCombat());
     actor->EvaluatePackage(true);
   }
 
