@@ -12,8 +12,6 @@ namespace SG::Systems {
       if (!actor) return;
 
       Yield::EnterRecovery(actor);
-
-      actor->NotifyAnimationGraph("IdleSalute");
     }
 
     void Confiscate(RE::Actor* actor) {
