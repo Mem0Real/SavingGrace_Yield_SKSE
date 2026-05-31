@@ -19,12 +19,12 @@ namespace SG::Utils::YieldUtils {
     }
   }
 
-  // bool IsYielded(RE::Actor* actor) {
-  //   auto* state = Registry::RuntimeCache::FindActorState(actor);
-  //   return state && IsYieldedState(state->actorState);
-  // }
+  bool IsYielded(RE::Actor* actor) {
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
+    return state && IsYieldedState(state->actorState);
+  }
 
-  // bool IsYieldedGuard(RE::Actor* actor) {
-  //   return IsYielded(actor) && actor->IsGuard();
-  // }
+  bool IsYieldedGuard(RE::Actor* actor) {
+    return IsYielded(actor) && actor->IsGuard();
+  }
 }
