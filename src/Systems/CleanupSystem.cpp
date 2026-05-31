@@ -43,8 +43,6 @@ namespace SG::Systems {
     void Clean(RE::Actor* actor) {
       if (!actor) return;
 
-      // actor->SetActivationBlocked(false);
-
       Alias::Release(actor);
       Combat::StopCombat(actor);
       Faction::Unset(actor, true);
@@ -56,7 +54,7 @@ namespace SG::Systems {
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
 
-      // actor->SetActivationBlocked(false);
+      actor->SetActivationBlocked(false);
     }
   }
 }

@@ -30,7 +30,7 @@ namespace SG::Events {
 
     auto* target = event->target ? event->target->As<RE::Actor>() : nullptr;
 
-    if (!AI::IsValidActor(target))
+    if (!target || !AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
 
     // Layer 1: Yielding or Haven't Yield
@@ -72,7 +72,6 @@ namespace SG::Events {
           default:
             break;
         }
-
       } else
         return RE::BSEventNotifyControl::kContinue;
     }
@@ -85,7 +84,7 @@ namespace SG::Events {
 
     const float healthPercent = currentHealth / maxHealth;
 
-    if (healthPercent < 0.95f)
+    if (healthPercent < 0.25f)
       Systems::Yield::EnterBleedout(target);
 
     return RE::BSEventNotifyControl::kContinue;

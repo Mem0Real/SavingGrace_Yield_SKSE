@@ -2,35 +2,35 @@
 
 #include "Hooks/HostilityHook.h"
 
+#include "AI/ActorFilter.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CombatSystem.h"
 #include "Utils/YieldUtils.h"
 
 namespace SG::Hooks {
   using namespace Utils::YieldUtils;
 
   bool __fastcall Hostility::Hook_Hostility(RE::Actor* a_this, RE::Actor* a_target, int a_relationship, uint8_t a_flag) {
-    if (!a_this || !a_target || !a_this->IsHumanoid() || !a_target->IsHumanoid())
+    if (!a_this || !a_target)
       return g_original(a_this, a_target, a_relationship, a_flag);
 
-    bool thisYielded = IsYielded(a_this);
-    bool targetYielded = IsYielded(a_target);
+    auto* thisState = Registry::RuntimeCache::FindActorState(a_this);
+    auto* targetState = Registry::RuntimeCache::FindActorState(a_target);
+
+    bool thisYielded = thisState && IsYieldedState(thisState->actorState);
+    bool targetYielded = targetState && IsYieldedState(targetState->actorState);
 
     // Both yielded
     if (thisYielded && targetYielded)
       return false;
 
-    // Only one yielded
+    // If one yielded
     if (thisYielded || targetYielded) {
-      RE::Actor* yieldedActor = thisYielded ? a_this : a_target;
       RE::Actor* otherActor = thisYielded ? a_target : a_this;
 
-      if (IsYieldedGuard(yieldedActor)) {
-
-        if (IsPlayerOrFollower(otherActor))
-          return false;
-
-        return g_original(a_this, a_target, a_relationship, a_flag);
-      }
+      // Actor should attack hostile creatures
+      if (otherActor->IsAnimal() && AI::IsHostileCreature(otherActor))
+        return true;
 
       return false;
     }

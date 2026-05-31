@@ -7,6 +7,7 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/AliasSystem.h"
+#include "Systems/SchedulerSystem.h"
 
 namespace {
   constexpr std::uint32_t kRecordType = 'YLDS';   // Yield State
@@ -115,7 +116,10 @@ namespace SG::Serialization {
   }
 
   void Revert(SKSE::SerializationInterface*) {
+    Systems::Scheduler::Stop();
+
     Systems::Alias::Reset();
+
     Registry::RuntimeCache::Clear();
 
     logger::info("Serialization Reverted.");

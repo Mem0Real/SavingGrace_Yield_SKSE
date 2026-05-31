@@ -8,9 +8,7 @@
 namespace SG::Systems::Alias {
   namespace {
     inline constexpr uint32_t kMaxAliases = 32;
-    std::bitset<kMaxAliases> occupied;
   }
-
 
   RE::BGSRefAlias* GetAlias(std::uint32_t index) {
     if (index >= kMaxAliases) return nullptr;
@@ -31,9 +29,18 @@ namespace SG::Systems::Alias {
   }
 
   bool Initialize() {
-    occupied.reset();
+    auto* handler = RE::TESDataHandler::GetSingleton();
+    if (!handler)
+      return false;
 
-    logger::info("Quest alias initialization complete");
+    auto* quest = handler->LookupForm<RE::TESQuest>(
+      0x3DE1,
+      "SavingGrace_Yield_Framework.esp"
+    );
+
+    if (!quest) return false;
+
+    logger::info("Quest alias initialization complete.");
     return true;
   }
 
@@ -44,14 +51,12 @@ namespace SG::Systems::Alias {
     if (!state) return false;
 
     for (uint32_t i = 0; i < kMaxAliases; i++) {
-      if (occupied.test(i)) continue;
-
       auto* alias = GetAlias(i);
       if (!alias) continue;
+      if (alias->GetReference()) continue;
 
       alias->ForceRefTo(actor);
 
-      occupied.set(i);
       state->aliasIndex = i;
 
       return true;
@@ -64,15 +69,12 @@ namespace SG::Systems::Alias {
     if (!actor) return;
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
-
     if (!state) return;
-
     if (state->aliasIndex >= kMaxAliases) return;
 
     auto* alias = GetAlias(state->aliasIndex);
     if (alias) alias->ForceRefTo(nullptr);
 
-    occupied.reset(state->aliasIndex);
     state->aliasIndex = UINT32_MAX;
   }
 
@@ -98,7 +100,5 @@ namespace SG::Systems::Alias {
       if (alias)
         alias->ForceRefTo(nullptr);
     }
-
-    occupied.reset();
   }
 }

@@ -13,4 +13,18 @@ namespace SG::AI {
 
     return true;
   }
+
+  bool IsHostileCreature(RE::Actor* actor) {
+    if (!actor) return false;
+    if (!actor->IsAnimal()) return false;
+
+    auto combatGroup = actor->GetCombatGroup();
+
+    return combatGroup != 0;
+  }
+
+  bool IsPlayerOrFollower(RE::Actor* actor) {
+    if (!actor) return false;
+    return actor->IsPlayer() || actor->IsPlayerTeammate();
+  }
 }

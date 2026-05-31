@@ -1,5 +1,8 @@
 #include "pch.h"
 
+#include <thread>
+#include <atomic>
+
 #include "Systems/SchedulerSystem.h"
 
 #include "Data/YieldType.h"
@@ -9,7 +12,8 @@
 
 namespace SG::Systems::Scheduler {
   namespace {
-    std::atomic_bool running { false };
+    std::jthread worker;
+    std::atomic_bool running{ false };
 
     constexpr std::uint32_t kTickRate = 500;
 
@@ -24,9 +28,13 @@ namespace SG::Systems::Scheduler {
       });
     }
 
-    void Tick() {
-      while (running) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(kTickRate));
+    void Tick(std::stop_token stopToken) {
+      while (!stopToken.stop_requested()) {
+        std::this_thread::sleep_for(
+          std::chrono::milliseconds(kTickRate)
+        );
+
+        if (!running.load()) break;
 
         SKSE::GetTaskInterface()->AddTask([]() {
           Process();
@@ -36,14 +44,23 @@ namespace SG::Systems::Scheduler {
   }
 
   void Start() {
-    if (running)
+    if (running.exchange(true))
       return;
 
-    running = true;
-    std::thread(Tick).detach();
+    worker = std::jthread(
+      [](std::stop_token stopToken) {
+        Tick(stopToken);
+      }
+    );
   }
 
   void Stop() {
-    running = false;
+    if (!running.exchange(false))
+      return;
+
+    worker.request_stop();
+
+    if (worker.joinable())
+      worker.join();
   }
 }

@@ -17,7 +17,6 @@
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
-      logger::info("Saving Grace - Yield loaded!");
 
       SG::Core::Events::Register();
       SG::Forms::LoadForms();
@@ -28,14 +27,12 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
-      logger::info("Post Load Game.");
-      // Registry::RuntimeCache::Clear();
       SG::Systems::Alias::Initialize();
       SG::Systems::Alias::Restore();
+      SG::Systems::Scheduler::Start();
       break;
 
     case SKSE::MessagingInterface::kNewGame:
-      logger::info("New Game.");
       SG::Registry::RuntimeCache::Clear();
       break;
 
