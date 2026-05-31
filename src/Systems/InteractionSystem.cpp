@@ -16,6 +16,8 @@ namespace SG::Systems {
       auto* state = Registry::RuntimeCache::FindActorState(actor);
       if (!state) return false;
 
+      if (state->playerInteracted) return false;
+
       // if (state->playerInteracted) return false;
 
       return state->actorState == YieldState::Cower;

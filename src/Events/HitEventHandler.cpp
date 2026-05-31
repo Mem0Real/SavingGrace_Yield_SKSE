@@ -23,22 +23,20 @@ namespace SG::Events {
     if (!event)
       return RE::BSEventNotifyControl::kContinue;
 
-    auto* aggressor = event->cause ? event->cause->As<RE::Actor>() : nullptr;
+    auto* aggressor =  event->cause ?
+      event->cause->As<RE::Actor>() :  nullptr;
 
     if (!aggressor)
       return RE::BSEventNotifyControl::kContinue;
 
-    if (!AI::IsPlayerOrFollower(aggressor))
+    if (!(AI::IsPlayerOrFollower(aggressor)))
       return RE::BSEventNotifyControl::kContinue;
 
-    auto* target = event->target ? event->target->As<RE::Actor>() : nullptr;
+    RE::Actor* target = event->target ?
+      event->target->As<RE::Actor>() : nullptr;
 
     if (!target || !AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
-
-    // Layer 1: Yielding or Haven't Yield
-    // If Yielding check if lastStand, if not last stand, increment...
-    // If haven't yielded, check health and add bleedout if less than threshold
 
     // Already in system
     if (Registry::RuntimeCache::HasActorState(target)) {
@@ -79,16 +77,22 @@ namespace SG::Events {
         return RE::BSEventNotifyControl::kContinue;
     }
 
-    const auto currentHealth = target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
-    const auto maxHealth = target->GetActorValueMax(RE::ActorValue::kHealth);
+    SKSE::GetTaskInterface()->AddTask(
+      [handle = target->GetHandle()]() {
+        auto actor = handle.get().get();
+        if (!actor) return;
 
-    if (maxHealth <= 0.0f)
-      return RE::BSEventNotifyControl::kContinue;
+        const float currentHealth =
+          actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 
-    const float healthPercent = currentHealth / maxHealth;
+        const float maxHealth =
+          actor->GetActorValueMax(RE::ActorValue::kHealth);
 
-    if (healthPercent < 0.25f)
-      Systems::Yield::EnterBleedout(target);
+        if (maxHealth <= 0.f) return;
+
+        if ((currentHealth / maxHealth) < 0.95f)
+          Systems::Yield::EnterBleedout(actor);
+      });
 
     return RE::BSEventNotifyControl::kContinue;
   }

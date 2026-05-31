@@ -23,9 +23,18 @@ namespace SG::AI {
     return combatGroup != 0;
   }
 
+  bool IsPlayer(RE::Actor* actor) {
+    if (!actor) false;
+
+    return actor && actor == RE::PlayerCharacter::GetSingleton();
+  }
+
   bool IsPlayerOrFollower(RE::Actor* actor) {
     if (!actor) return false;
 
-    return actor->IsPlayer() || actor->IsPlayerTeammate();
+    if (actor == RE::PlayerCharacter::GetSingleton())
+      return true;
+
+    return actor->IsPlayerTeammate();
   }
 }
