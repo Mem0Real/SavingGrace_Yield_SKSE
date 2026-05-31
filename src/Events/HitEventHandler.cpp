@@ -25,7 +25,10 @@ namespace SG::Events {
 
     auto* aggressor = event->cause ? event->cause->As<RE::Actor>() : nullptr;
 
-    if (!aggressor || aggressor != RE::PlayerCharacter::GetSingleton())
+    if (!aggressor)
+      return RE::BSEventNotifyControl::kContinue;
+
+    if (!AI::IsPlayerOrFollower(aggressor))
       return RE::BSEventNotifyControl::kContinue;
 
     auto* target = event->target ? event->target->As<RE::Actor>() : nullptr;

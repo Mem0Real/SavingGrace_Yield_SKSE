@@ -25,6 +25,7 @@ namespace SG::AI {
 
   bool IsPlayerOrFollower(RE::Actor* actor) {
     if (!actor) return false;
+
     return actor->IsPlayer() || actor->IsPlayerTeammate();
   }
 }

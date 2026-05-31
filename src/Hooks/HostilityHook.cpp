@@ -28,13 +28,12 @@ namespace SG::Hooks {
     if (thisYielded || targetYielded) {
       RE::Actor* otherActor = thisYielded ? a_target : a_this;
 
-      // Actor should attack hostile creatures
-      if (otherActor->IsAnimal() && AI::IsHostileCreature(otherActor))
-        return true;
+      // Fight hostile animals
+      if (AI::IsHostileCreature(otherActor))
+        return g_original(a_this, a_target, a_relationship, a_flag);
 
       return false;
     }
-
     return g_original(a_this, a_target, a_relationship, a_flag);
   }
 
