@@ -2,7 +2,6 @@
 
 #include "Utils/YieldUtils.h"
 
-#include "AI/ActorFilter.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 
@@ -21,12 +20,12 @@ namespace SG::Utils::YieldUtils {
   }
 
   bool IsYielded(RE::Actor* actor) {
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     return state && IsYieldedState(state->actorState);
   }
 
   bool IsYieldedGuard(RE::Actor* actor) {
-    return IsYielded(actor) && AI::IsGuard(actor);
+    return IsYielded(actor) && actor->IsGuard();
   }
 
   bool IsPlayerOrFollower(RE::Actor* actor) {

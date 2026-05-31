@@ -2,8 +2,10 @@
 
 #include "Serialization/Serialization.h"
 
-#include "Registry/RuntimeCache.h"
+#include "AI/ActorFilter.h"
 #include "Data/ActorState.h"
+#include "Registry/RuntimeCache.h"
+#include "Systems/AliasSystem.h"
 
 namespace {
   constexpr std::uint32_t kRecordType = 'YLDS';   // Yield State
@@ -41,6 +43,9 @@ namespace SG::Serialization {
     }
 
     for (auto& [formID, state] : states) {
+      if (state.actorState == YieldState::None)
+        continue;
+
       SavedActorState data {
         formID,
         static_cast<std::uint8_t>(state.actorState),
@@ -56,9 +61,7 @@ namespace SG::Serialization {
         logger::error("Failed to write actor data.");
         return;
       }
-
     }
-
     logger::info("Saved {} yielded actors", count);
   }
 
@@ -94,9 +97,9 @@ namespace SG::Serialization {
           continue;
 
         auto* actor = RE::TESForm::LookupByID<RE::Actor>(resolvedFormID);
-        if (!actor) continue;
+        if (!actor || !AI::IsValidActor(actor)) continue;
 
-        auto* state = Registry::RuntimeCache::GetActorState(actor);
+        auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
 
         state->actorState = static_cast<YieldState>(data.yieldState);
         state->postYieldHits = data.postYieldHits;
@@ -107,11 +110,11 @@ namespace SG::Serialization {
         state->cowerStartTime = data.cowerStartTime;
       }
     }
-
     logger::info("Loaded actor states");
   }
 
   void Revert(SKSE::SerializationInterface*) {
+    Systems::Alias::Reset();
     Registry::RuntimeCache::Clear();
 
     logger::info("Serialization Reverted.");

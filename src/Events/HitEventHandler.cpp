@@ -19,6 +19,7 @@ namespace SG::Events {
     const RE::TESHitEvent* event,
     RE::BSTEventSource<RE::TESHitEvent>*
   ) {
+
     if (!event)
       return RE::BSEventNotifyControl::kContinue;
 
@@ -29,10 +30,7 @@ namespace SG::Events {
 
     auto* target = event->target ? event->target->As<RE::Actor>() : nullptr;
 
-    if (AI::IsValidActor(target) == false)
-      return RE::BSEventNotifyControl::kContinue;
-
-    if (!Systems::Yield::CanYield(target))
+    if (!AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
 
     // Layer 1: Yielding or Haven't Yield
@@ -40,8 +38,9 @@ namespace SG::Events {
     // If haven't yielded, check health and add bleedout if less than threshold
 
     // Already in system
-    if (Systems::Yield::HasYielded(target)) {
-      auto* state = Registry::RuntimeCache::GetActorState(target);
+    if (Registry::RuntimeCache::HasActorState(target)) {
+
+      auto* state = Registry::RuntimeCache::FindActorState(target);
 
       if (state->actorState != YieldState::LastStand) {
         ++state->postYieldHits;
@@ -74,13 +73,14 @@ namespace SG::Events {
             break;
         }
 
-      } else return RE::BSEventNotifyControl::kContinue;
+      } else
+        return RE::BSEventNotifyControl::kContinue;
     }
 
     const auto currentHealth = target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
     const auto maxHealth = target->GetActorValueMax(RE::ActorValue::kHealth);
 
-    if (maxHealth < 0.0f)
+    if (maxHealth <= 0.0f)
       return RE::BSEventNotifyControl::kContinue;
 
     const float healthPercent = currentHealth / maxHealth;

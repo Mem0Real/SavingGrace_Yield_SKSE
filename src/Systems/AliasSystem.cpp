@@ -37,8 +37,7 @@ namespace SG::Systems::Alias {
   bool Assign(RE::Actor* actor) {
     if (!actor) return false;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return false;
 
     for (uint32_t i = 0; i < kMaxAliases; i++) {
@@ -60,7 +59,7 @@ namespace SG::Systems::Alias {
   void Release(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
 
     if (!state) return;
 
@@ -92,5 +91,16 @@ namespace SG::Systems::Alias {
         actor->EvaluatePackage(true);
       }
     );
+  }
+
+  void Reset() {
+    logger::info("Alias reset begun.");
+
+    for (auto* alias : aliases) {
+      if (alias) alias->ForceRefTo(nullptr);
+    }
+    occupied.reset();
+
+    logger::info("Alias reset end");
   }
 }

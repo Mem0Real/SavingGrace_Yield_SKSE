@@ -14,8 +14,6 @@
 #include "Systems/AliasSystem.h"
 #include "Systems/SchedulerSystem.h"
 
-using namespace SG;
-
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
@@ -31,8 +29,8 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
 
     case SKSE::MessagingInterface::kPostLoadGame:
       logger::info("Post Load Game.");
-      // SG::Registry::RuntimeCache::Clear();
-      // SG::Systems::Alias::Restore();
+      // Registry::RuntimeCache::Clear();
+      SG::Systems::Alias::Restore();
       break;
 
     case SKSE::MessagingInterface::kNewGame:

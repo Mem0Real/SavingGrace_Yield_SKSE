@@ -5,7 +5,6 @@
 
 #include "Systems/YieldSystem.h"
 
-#include "AI/ActorFilter.h"
 #include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
 
@@ -17,28 +16,10 @@
 
 namespace SG::Systems::Yield {
 
-  bool CanYield(RE::Actor* actor) {
-    return actor && AI::IsValidActor(actor) && AI::IsHumanoid(actor);
-  }
-
-  bool HasYielded(RE::Actor* actor) {
-    if (!actor) return false;
-
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
-    if (!state) return false;
-
-    return state->actorState != YieldState::None;
-  }
-
-  void Reset(RE::Actor* actor) {
-    if (!actor) return;
-    Registry::RuntimeCache::RemoveActorState(actor);
-  }
-
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
     if (!state) return;
 
     actor->NotifyAnimationGraph("BleedoutStart");
@@ -91,7 +72,7 @@ namespace SG::Systems::Yield {
 
     Systems::Faction::Set(actor, YieldState::Flee);
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
     state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
@@ -104,7 +85,7 @@ namespace SG::Systems::Yield {
 
     Systems::Faction::Set(actor, YieldState::Cower);
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
     state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
@@ -139,7 +120,7 @@ namespace SG::Systems::Yield {
   void StopYield(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
     Systems::Faction::Unset(actor);

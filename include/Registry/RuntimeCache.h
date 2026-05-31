@@ -12,7 +12,9 @@ namespace RE {
 namespace SG::Registry {
   class RuntimeCache {
     public:
-      static ActorState* GetActorState(RE::Actor* actor);
+      static ActorState* GetOrCreateActorState(RE::Actor* actor);
+      static ActorState* FindActorState(RE::Actor* actor);
+
       static std::unordered_map<RE::FormID, ActorState>& GetActorStates();
 
       static bool HasActorState(RE::Actor* actor);

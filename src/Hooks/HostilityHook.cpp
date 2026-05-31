@@ -2,7 +2,6 @@
 
 #include "Hooks/HostilityHook.h"
 
-#include "AI/ActorFilter.h"
 #include "Registry/RuntimeCache.h"
 #include "Utils/YieldUtils.h"
 
@@ -10,7 +9,7 @@ namespace SG::Hooks {
   using namespace Utils::YieldUtils;
 
   bool __fastcall Hostility::Hook_Hostility(RE::Actor* a_this, RE::Actor* a_target, int a_relationship, uint8_t a_flag) {
-    if (!a_this || !a_target || AI::IsCreature(a_this) || AI::IsCreature(a_target))
+    if (!a_this || !a_target || !a_this->IsHumanoid() || !a_target->IsHumanoid())
       return g_original(a_this, a_target, a_relationship, a_flag);
 
     bool thisYielded = IsYielded(a_this);

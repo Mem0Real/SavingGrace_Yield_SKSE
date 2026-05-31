@@ -10,7 +10,7 @@ namespace SG
     YieldState actorState { YieldState::None };
 
     std::uint8_t postYieldHits { 0 };
-    std::uint8_t fleeChaseTicks;
+    std::uint8_t fleeChaseTicks { 0 };
 
     uint32_t aliasIndex = UINT32_MAX;
 

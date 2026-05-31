@@ -19,7 +19,7 @@ namespace SG::Hooks {
     bool yielded = Registry::RuntimeCache::HasActorState(actor);
     if (!yielded) return func(nullptr, a_target, a_dest);
 
-    auto* state = Registry::RuntimeCache::GetActorState(actor);
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return func(nullptr, a_target, a_dest);
 
     if (state->playerInteracted)

@@ -12,7 +12,7 @@ namespace SG::Systems::Faction {
   void Set(RE::Actor* actor, YieldState state) {
     if (!actor) return;
 
-    auto* actorState = Registry::RuntimeCache::GetActorState(actor);
+    auto* actorState = Registry::RuntimeCache::FindActorState(actor);
     if (!actorState) return;
 
     auto* faction = Forms::GetYieldFaction();

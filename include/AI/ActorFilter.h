@@ -6,7 +6,5 @@ namespace RE {
 
 namespace SG::AI {
   bool IsValidActor(RE::Actor* actor);
-  bool IsHumanoid(RE::Actor* actor);
-  bool IsCreature(RE::Actor* actor);
-  bool IsGuard(RE::Actor* actor);
+  bool HasYielded(RE::Actor* actor);
 }

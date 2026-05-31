@@ -13,7 +13,7 @@ namespace SG::Systems {
     bool CanInteract(RE::Actor* actor) {
       if (!actor) return false;
 
-      auto* state = Registry::RuntimeCache::GetActorState(actor);
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
       if (!state) return false;
 
       // if (state->playerInteracted) return false;
@@ -72,7 +72,7 @@ namespace SG::Systems {
           break;
       }
 
-      auto* state = Registry::RuntimeCache::GetActorState(actor);
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
       if(state) state->playerInteracted = true;
 
       Systems::Cleanup::Combat(actor);
