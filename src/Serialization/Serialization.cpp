@@ -4,6 +4,7 @@
 
 #include "AI/ActorFilter.h"
 #include "Data/ActorState.h"
+#include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/AliasSystem.h"
 

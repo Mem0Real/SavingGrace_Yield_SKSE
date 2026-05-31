@@ -30,6 +30,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
     case SKSE::MessagingInterface::kPostLoadGame:
       logger::info("Post Load Game.");
       // Registry::RuntimeCache::Clear();
+      SG::Systems::Alias::Initialize();
       SG::Systems::Alias::Restore();
       break;
 

@@ -8,29 +8,32 @@
 namespace SG::Systems::Alias {
   namespace {
     inline constexpr uint32_t kMaxAliases = 32;
-
-    std::array<RE::BGSRefAlias*, kMaxAliases> aliases;
     std::bitset<kMaxAliases> occupied;
   }
 
-  bool Initialize() {
+
+  RE::BGSRefAlias* GetAlias(std::uint32_t index) {
+    if (index >= kMaxAliases) return nullptr;
+
     auto* handler = RE::TESDataHandler::GetSingleton();
-    if (!handler) return false;
+    if (!handler) return nullptr;
 
-    auto* quest = handler->LookupForm<RE::TESQuest>(0x3DE1, "SavingGrace_Yield_Framework.esp");
-    if (!quest) {
-      logger::critical("Quest couldn\'t be initialized");
-      return false;
-    }
+    auto* quest = handler->LookupForm<RE::TESQuest>(
+      0x3DE1,
+      "SavingGrace_Yield_Framework.esp"
+    );
 
-    for (uint32_t i = 0; i < kMaxAliases; i++) {
+    if (!quest) return nullptr;
 
-      aliases[i] = skyrim_cast<RE::BGSRefAlias*>(quest->aliases[i]);
-      if (!aliases[i]) return false;
-    }
+    return skyrim_cast<RE::BGSRefAlias*>(
+      quest->aliases[index]
+    );
+  }
 
-    logger::info("Quest alias initialization complete.");
+  bool Initialize() {
+    occupied.reset();
 
+    logger::info("Quest alias initialization complete");
     return true;
   }
 
@@ -43,10 +46,11 @@ namespace SG::Systems::Alias {
     for (uint32_t i = 0; i < kMaxAliases; i++) {
       if (occupied.test(i)) continue;
 
-      auto* alias = aliases[i];
+      auto* alias = GetAlias(i);
       if (!alias) continue;
 
       alias->ForceRefTo(actor);
+
       occupied.set(i);
       state->aliasIndex = i;
 
@@ -65,17 +69,11 @@ namespace SG::Systems::Alias {
 
     if (state->aliasIndex >= kMaxAliases) return;
 
-    auto* alias = aliases[state->aliasIndex];
+    auto* alias = GetAlias(state->aliasIndex);
     if (alias) alias->ForceRefTo(nullptr);
 
     occupied.reset(state->aliasIndex);
     state->aliasIndex = UINT32_MAX;
-  }
-
-  RE::BGSRefAlias* GetAlias(uint32_t index) {
-    if (index >= kMaxAliases) return nullptr;
-
-    return aliases[index];
   }
 
   void Restore() {
@@ -94,13 +92,13 @@ namespace SG::Systems::Alias {
   }
 
   void Reset() {
-    logger::info("Alias reset begun.");
+    for (uint32_t i = 0; i < kMaxAliases; i++) {
+      auto* alias = GetAlias(i);
 
-    for (auto* alias : aliases) {
-      if (alias) alias->ForceRefTo(nullptr);
+      if (alias)
+        alias->ForceRefTo(nullptr);
     }
-    occupied.reset();
 
-    logger::info("Alias reset end");
+    occupied.reset();
   }
 }

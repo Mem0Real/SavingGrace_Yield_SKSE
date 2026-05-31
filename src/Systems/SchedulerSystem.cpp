@@ -9,7 +9,7 @@
 
 namespace SG::Systems::Scheduler {
   namespace {
-    inline bool running = false;
+    std::atomic_bool running { false };
 
     constexpr std::uint32_t kTickRate = 500;
 
