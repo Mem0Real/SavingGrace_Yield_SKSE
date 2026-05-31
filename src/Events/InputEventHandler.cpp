@@ -49,6 +49,20 @@ namespace SG::Events {
 
       // Activate
       if (key == 18 && button->IsDown()) {
+        auto ui = RE::UI::GetSingleton();
+
+        // Disable activation key if menu open
+        if (ui) {
+          bool isPaused = ui->GameIsPaused();
+          bool isMenuOpen =
+            ui->IsApplicationMenuOpen() ||
+            ui->IsItemMenuOpen() ||
+            ui->IsModalMenuOpen();
+
+          if (isPaused || isMenuOpen)
+            return RE::BSEventNotifyControl::kContinue;
+        }
+
         Systems::Interaction::HandleInteraction(actor);
 
         auto* player = RE::PlayerCharacter::GetSingleton();
