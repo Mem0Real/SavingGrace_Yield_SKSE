@@ -12,12 +12,7 @@ namespace SG::Systems::Escape {
     if (!actor)
       return;
 
-    // actor->SetActivationBlocked(Systems::Interaction::IsInteractionBlocked(actor));
-
-    // actor->SetActivationBlocked(state.actorState == YieldState::Bleedout || state.actorState == YieldState::Cower);
-
-    // Block activation system if bleedingout, fleeing, cowering
-
+    // Block activation system if bleeding, fleeing or cowering
     actor->SetActivationBlocked(state.actorState != YieldState::None && state.actorState != YieldState::Recover);
 
     switch(state.actorState) {
@@ -27,7 +22,7 @@ namespace SG::Systems::Escape {
       case YieldState::Bleedout: {
 
         auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-        if (currentTime < state.nextStateGameTime && !actor->IsInCombat())
+        if (currentTime < state.nextStateGameTime)
           return;
 
         Systems::Yield::EnterFlee(actor);
@@ -53,6 +48,7 @@ namespace SG::Systems::Escape {
 
         const bool escaped = distance >= safeDistance;
 
+        // If both minDistance & minTime or normal timeout
         if ((escaped && minTimeout) || timeout)
           Systems::Yield::EnterCower(actor);
 
@@ -67,12 +63,13 @@ namespace SG::Systems::Escape {
         auto distance = actor->GetPosition().GetDistance(player->GetPosition());
         auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
-        constexpr float abandonTime = 40.0f / 360.0f;
+        float abandonTime = 20.f / 360.0f;
+        float minDistance = 4000.f;
 
-        const bool playerGone = distance >= 4000.0f;
-        const bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
+        bool playerGone = distance >= minDistance;
+        bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;
 
-        if ((playerGone || timeout) && !state.playerInteracted)
+        if (playerGone || timeout)
           Systems::Yield::EnterRecovery(actor);
 
         break;
@@ -85,8 +82,10 @@ namespace SG::Systems::Escape {
 
         auto distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-        if (distance >= 12000.0f)
+        if (distance >= 8000.0f) {
+          logger::info("Finished Recovery.");
           Systems::Yield::StopYield(actor);
+        }
 
         break;
       }

@@ -69,6 +69,7 @@ namespace SG::Systems::Alias {
     if (!actor) return;
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
+
     if (!state) return;
     if (state->aliasIndex >= kMaxAliases) return;
 

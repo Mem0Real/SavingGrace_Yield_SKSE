@@ -10,6 +10,7 @@
 
 #include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/DelaySystem.h"
 #include "Systems/PackageSystem.h"
 #include "Systems/FactionSystem.h"
@@ -38,29 +39,37 @@ namespace SG::Systems::Yield {
       vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
     }
 
-    Systems::Alias::Assign(actor);
+    Systems::Alias::Assign(actor); // Assign NPC to a quest alias slot
     Systems::Combat::StopCombat(actor);
-    Systems::Faction::Set(actor, YieldState::Bleedout);
+    Systems::Faction::Set(actor, YieldState::Bleedout); // Add a custom package with rank for package management
 
-    state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
+    // Start the timer to change packages once the bleedout completes
+    // Timer is then tracked in the Update function of the EscapeSystem file
+    state->nextStateGameTime =
+      RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
 
-    Delay::DelayedCall(actor, 0.5f / 3600.0f, [actor](RE::Actor* target) {
+    Delay::DelayedCall(
+      actor,
+      0.5f / 3600.0f,
+      [actor](RE::Actor* target) {
 
-      // TODO make sure we can't make this one better
-      // feels expensive no?
-      Combat::FlushNearbyCombat(target); // Flush nearby hostiles jic?
+        // TODO make sure we can't make this one better
+        // feels expensive no?
+        Combat::FlushNearbyCombat(target); // Flush nearby hostiles to stop combat
 
-      auto skyrimVM = RE::SkyrimVM::GetSingleton();
-      auto vm = skyrimVM ? skyrimVM->impl : nullptr;
-      if (vm) {
-        auto typeID = static_cast<RE::VMTypeID>(target->GetFormType());
-        auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, target);
+        // Reverse Ghost State
+        auto skyrimVM = RE::SkyrimVM::GetSingleton();
+        auto vm = skyrimVM ? skyrimVM->impl : nullptr;
+        if (vm) {
+          auto typeID = static_cast<RE::VMTypeID>(target->GetFormType());
+          auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, target);
 
-        RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
-        auto args = RE::MakeFunctionArguments(false);
-        vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
+          RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
+          auto args = RE::MakeFunctionArguments(false);
+          vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
+        }
       }
-    });
+    );
 
     actor->EvaluatePackage(true);
   }
@@ -70,11 +79,13 @@ namespace SG::Systems::Yield {
 
     actor->NotifyAnimationGraph("BleedoutStop");
 
+    // Change rank so that we can switch to the "Flee" package
     Systems::Faction::Set(actor, YieldState::Flee);
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
+    // Initiialize flee timer like before
     state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
     actor->EvaluatePackage(true);
@@ -111,8 +122,8 @@ namespace SG::Systems::Yield {
     Systems::Alias::Release(actor);   // CAREFUL!!
     Systems::Combat::StartCombat(actor);
 
-    Systems::Faction::Set(actor, YieldState::LastStand);
-    Systems::Faction::Unset(actor);
+    Systems::Faction::Unset(actor); // Remove default "Yield" faction
+    Systems::Faction::Set(actor, YieldState::LastStand);  // Add aggressive "LastStand" faction
 
     actor->EvaluatePackage(true);
   }
@@ -120,9 +131,6 @@ namespace SG::Systems::Yield {
   void StopYield(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    Systems::Faction::Unset(actor);
+    Systems::Cleanup::Clean(actor);
   }
 }

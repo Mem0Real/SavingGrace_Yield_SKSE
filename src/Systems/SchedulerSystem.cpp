@@ -20,12 +20,22 @@ namespace SG::Systems::Scheduler {
     void Process() {
       Delay::Update();
 
+      std::vector<RE::Actor*> removeList;
+
       Registry::RuntimeCache::ForEachActorState(
         [&](RE::Actor* actor, ActorState& state) {
           if (!actor) return;
 
           Escape::Update(actor, state);
+
+          if (state.actorState == YieldState::Finished) {
+            removeList.push_back(actor);
+            return;
+          }
       });
+
+      for (auto* actor : removeList)
+        Registry::RuntimeCache::RemoveActorState(actor);
     }
 
     void Tick(std::stop_token stopToken) {

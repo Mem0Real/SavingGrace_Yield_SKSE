@@ -10,6 +10,7 @@ namespace SG {
     Flee,
     Cower,
     Recover,
-    LastStand
+    LastStand,
+    Finished
   };
 }

@@ -40,21 +40,29 @@ namespace SG::Systems {
       Combat::StopCombat(actor);
     }
 
-    void Clean(RE::Actor* actor) {
+    void Actor(RE::Actor* target) {
+      if (!target) return;
+
+      target->SetDelete(true);
+    }
+
+    void Clean(RE::Actor* actor, bool dead) {
       if (!actor) return;
 
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
+      if (!state) return;
+
       Alias::Release(actor);
-      Combat::StopCombat(actor);
-      Faction::Unset(actor, true);
+      Faction::Unset(actor, dead);
 
       Input::executeHeld = false;
 
-      Registry::RuntimeCache::RemoveActorState(actor);
+      state->actorState = YieldState::Finished;
+
+      actor->SetActivationBlocked(false);
 
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
-
-      actor->SetActivationBlocked(false);
     }
   }
 }
