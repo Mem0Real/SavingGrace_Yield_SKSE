@@ -31,6 +31,9 @@ namespace SG::Events {
 
     // Run multiple checks to validate npc in qn
     RE::Actor* target = event->target ? event->target->As<RE::Actor>() : nullptr;
+    if (target->IsInBleedout())
+      logger::info("{} bleeding out.", target->GetName());
+
     if (!target || !AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
 

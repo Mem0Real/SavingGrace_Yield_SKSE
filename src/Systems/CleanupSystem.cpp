@@ -40,10 +40,14 @@ namespace SG::Systems {
       Combat::StopCombat(actor);
     }
 
-    void Actor(RE::Actor* target) {
-      if (!target) return;
+    void Actor(RE::Actor* actor) {
+      if (!actor) return;
 
-      target->SetDelete(true);
+      Alias::Release(actor);
+      Combat::StopCombat(actor);
+      Faction::Unset(actor, true);
+
+      actor->Disable();
     }
 
     void Clean(RE::Actor* actor, bool dead) {

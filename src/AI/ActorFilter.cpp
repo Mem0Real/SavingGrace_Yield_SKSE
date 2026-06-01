@@ -6,12 +6,25 @@
 namespace SG::AI {
   bool IsValidActor(RE::Actor* actor) {
     if (!actor) return false;
+
     if (actor->IsDead()) return false;
     if (actor->IsDisabled()) return false;
+    if (actor->IsEssential()) return false;
+    if (actor->IsProtected()) return false;
+    if (actor->IsSummoned()) return false;
+    if (actor->IsChild()) return false;
+
     if (!actor->GetActorBase()) return false;
     if (!actor->IsHumanoid()) return false;
 
     return true;
+  }
+
+  bool IsHostileNPC(RE::Actor* actor) {
+    if (!actor) return false;
+
+    auto combatGroup = actor->GetCombatGroup();
+    return combatGroup != 0;
   }
 
   bool IsHostileCreature(RE::Actor* actor) {
@@ -36,5 +49,15 @@ namespace SG::AI {
       return true;
 
     return actor->IsPlayerTeammate();
+  }
+
+  bool IsDisposableHostile(RE::Actor* actor) {
+    if (!actor) return false;
+
+    if (actor->IsEssential()) return false;
+
+    if (actor->GetActorBase()->IsUnique()) return false;
+
+    return IsHostileNPC(actor);
   }
 }

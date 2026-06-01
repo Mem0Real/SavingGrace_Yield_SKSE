@@ -5,9 +5,9 @@
 
 #include "Systems/YieldSystem.h"
 
+#include "AI/ActorFilter.h"
 #include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
-
 #include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanupSystem.h"
@@ -130,6 +130,9 @@ namespace SG::Systems::Yield {
 
   void StopYield(RE::Actor* actor) {
     if (!actor) return;
+
+    if (AI::IsDisposableHostile(actor))
+      Systems::Cleanup::Actor(actor);
 
     Systems::Cleanup::Clean(actor);
   }
