@@ -131,7 +131,7 @@ namespace SG::Systems::Yield {
   void StopYield(RE::Actor* actor) {
     if (!actor) return;
 
-    if (AI::IsDisposableHostile(actor))
+    if (AI::IsDisposableActor(actor))
       Systems::Cleanup::Actor(actor);
 
     Systems::Cleanup::Clean(actor);

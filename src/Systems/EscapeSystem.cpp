@@ -15,7 +15,6 @@ namespace SG::Systems::Escape {
     // Block activation system if bleeding, fleeing or cowering
     actor->SetActivationBlocked(state.actorState != YieldState::None && state.actorState != YieldState::Recover);
 
-
     switch(state.actorState) {
       case YieldState::None:
         break;
@@ -83,11 +82,9 @@ namespace SG::Systems::Escape {
 
         auto distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-        if (distance >= 2000.0f) {
-          logger::info("Finished Recovery.");
+        if (distance >= 12000.0f) {
           Systems::Yield::StopYield(actor);
         }
-
         break;
       }
     }

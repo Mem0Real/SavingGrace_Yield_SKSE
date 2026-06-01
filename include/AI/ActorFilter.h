@@ -10,5 +10,5 @@ namespace SG::AI {
   bool IsHostileCreature(RE::Actor* actor);
   bool IsPlayerOrFollower(RE::Actor* actor);
   // bool IsPlayer(RE::Actor* actor);
-  bool IsDisposableHostile(RE::Actor* actor);
+  bool IsDisposableActor(RE::Actor* actor);
 }
