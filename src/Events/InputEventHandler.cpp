@@ -26,6 +26,9 @@ namespace SG::Events {
     auto ref = crosshair->target[0].get();
     auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
 
+    if (!actor)
+      return RE::BSEventNotifyControl::kContinue;
+
     if (!Systems::Interaction::CanInteract(actor))
       return RE::BSEventNotifyControl::kContinue;
 

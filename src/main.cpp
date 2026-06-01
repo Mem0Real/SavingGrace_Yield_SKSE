@@ -9,6 +9,8 @@
 #include "Systems/AliasSystem.h"
 #include "Systems/SchedulerSystem.h"
 
+#include "Utils/DebugUtils.h"
+
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
@@ -40,6 +42,8 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
 
   SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
+
+  SG::Debug::DumpAddresses();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

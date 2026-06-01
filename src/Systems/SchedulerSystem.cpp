@@ -10,6 +10,8 @@
 #include "Systems/DelaySystem.h"
 #include "Systems/EscapeSystem.h"
 
+#include "Utils/DebugKey.h"
+
 namespace SG::Systems::Scheduler {
   namespace {
     std::jthread worker;
@@ -19,6 +21,7 @@ namespace SG::Systems::Scheduler {
 
     void Process() {
       Delay::Update();
+      Debug::Update();
 
       std::vector<RE::Actor*> removeList;
 
