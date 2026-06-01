@@ -44,8 +44,6 @@ namespace SG::Hooks {
     }
 
     MH_EnableHook(reinterpret_cast<void*>(target));
-
-    logger::info("Package hook installed at {:X}", target);
   }
 
 }

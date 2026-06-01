@@ -64,7 +64,7 @@ namespace SG::Serialization {
         return;
       }
     }
-    logger::info("Saved {} yielded actors", count);
+    // logger::info("Saved {} yielded actors", count);
   }
 
   void Load(SKSE::SerializationInterface* intfc) {
@@ -112,7 +112,7 @@ namespace SG::Serialization {
         state->cowerStartTime = data.cowerStartTime;
       }
     }
-    logger::info("Loaded actor states");
+    // logger::info("Loaded actor states");
   }
 
   void Revert(SKSE::SerializationInterface*) {
@@ -122,7 +122,7 @@ namespace SG::Serialization {
 
     Registry::RuntimeCache::Clear();
 
-    logger::info("Serialization Reverted.");
+    // logger::info("Serialization Reverted.");
   }
 
   void Register() {
@@ -133,6 +133,6 @@ namespace SG::Serialization {
     serialization->SetLoadCallback(Load);
     serialization->SetRevertCallback(Revert);
 
-    logger::info("Serialization Registered.");
+    // logger::info("Serialization Registered.");
   }
 }

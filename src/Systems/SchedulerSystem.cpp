@@ -60,6 +60,8 @@ namespace SG::Systems::Scheduler {
     if (running.exchange(true))
       return;
 
+    logger::info("Started Scheduler");
+
     worker = std::jthread(
       [](std::stop_token stopToken) {
         Tick(stopToken);

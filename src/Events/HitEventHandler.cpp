@@ -8,6 +8,7 @@
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanupSystem.h"
 #include "Systems/YieldSystem.h"
+#include "Systems/YieldAltSystem.h"
 
 namespace SG::Events {
   HitEventHandler* HitEventHandler::GetSingleton() {
@@ -48,7 +49,7 @@ namespace SG::Events {
         // Enter Last Stand
         if (state->postYieldHits >= 3) {
           Systems::Cleanup::Animation(target);
-          Systems::Yield::EnterLastStand(target);
+          Systems::YieldAlt::EnterLastStand(target);
           return RE::BSEventNotifyControl::kContinue;
         }
 
@@ -63,12 +64,12 @@ namespace SG::Events {
             state->fleeChaseTicks++;  // Different from postYieldHits since this specifically targets post bleedout
 
             if (state->fleeChaseTicks >= 2) {
-              Systems::Yield::EnterLastStand(target);
+              Systems::YieldAlt::EnterLastStand(target);
               return RE::BSEventNotifyControl::kContinue;
             }
 
             // Entry point to the FSM game logic
-            Systems::Yield::EnterFlee(target);
+            Systems::YieldAlt::EnterFlee(target);
 
             return RE::BSEventNotifyControl::kContinue;
 
@@ -93,7 +94,7 @@ namespace SG::Events {
 
         // Initial Entry Point to the FSM game loop (first bleedout state)
         if ((currentHealth / maxHealth) < 0.95f)
-          Systems::Yield::EnterBleedout(actor);
+          Systems::YieldAlt::EnterBleedout(actor);
       });
 
     return RE::BSEventNotifyControl::kContinue;

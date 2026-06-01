@@ -31,6 +31,8 @@ namespace SG::Systems {
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
 
+      actor->SetActivationBlocked(false);
+
       Input::executeHeld = false;
     }
 
@@ -63,7 +65,7 @@ namespace SG::Systems {
 
       state->actorState = YieldState::Finished;
 
-      actor->SetActivationBlocked(false);
+      UI(actor);
 
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();

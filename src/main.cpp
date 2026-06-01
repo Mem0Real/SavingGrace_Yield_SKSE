@@ -45,7 +45,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SG::Hooks::Hostility::Install();
   SG::Hooks::Package::Install();
 
-  SG::Debug::DumpAddresses();
+  // SG::Debug::DumpAddresses();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

@@ -64,7 +64,5 @@ namespace SG::Hooks {
       logger::error("Failed to enable hostility hook");
       return;
     }
-
-    logger::info("Hostility hook installed at {:X}", target);
   }
 }

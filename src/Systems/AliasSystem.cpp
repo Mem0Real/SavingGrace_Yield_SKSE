@@ -39,8 +39,6 @@ namespace SG::Systems::Alias {
     );
 
     if (!quest) return false;
-
-    logger::info("Quest alias initialization complete.");
     return true;
   }
 
