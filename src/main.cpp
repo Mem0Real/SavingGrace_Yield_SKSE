@@ -1,15 +1,10 @@
 #include "pch.h"
 
 #include "Core/Events.h"
-#include "Forms/FormLocator.h"
 #include "Hooks/ActivateTextHook.h"
 #include "Hooks/HostilityHook.h"
-#include "Hooks/PackageHook.h"
 #include "Registry/RuntimeCache.h"
 #include "Serialization/Serialization.h"
-#include "Systems/AliasSystem.h"
-#include "Systems/SchedulerSystem.h"
-
 #include "Utils/DebugUtils.h"
 
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
@@ -20,7 +15,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
-      SG::Systems::Scheduler::Start();
+      // logger::info("Post load game");
       break;
 
     case SKSE::MessagingInterface::kNewGame:

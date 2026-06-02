@@ -4,10 +4,8 @@
 
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/InputSystem.h"
-#include "Systems/FactionSystem.h"
 
 namespace SG::Systems {
   namespace Cleanup {
@@ -33,12 +31,6 @@ namespace SG::Systems {
       if(dead) actor->SetActivationBlocked(false);
 
       Input::executeHeld = false;
-    }
-
-    void Combat(RE::Actor* actor) {
-      if (!actor) return;
-
-      Combat::StopCombat(actor);
     }
 
     void Actor(RE::Actor* actor) {

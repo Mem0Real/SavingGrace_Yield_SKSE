@@ -56,7 +56,6 @@ namespace SG::AI {
     if (actor->IsEssential()) return false;
     if (actor->GetActorBase()->IsUnique()) return false;
 
-    // Make sure he's not in combat atm
     return !IsHostileNPC(actor);
   }
 }

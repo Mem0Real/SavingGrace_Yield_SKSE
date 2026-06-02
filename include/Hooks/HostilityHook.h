@@ -5,7 +5,6 @@ namespace RE {
 }
 
 namespace SG::Hooks {
-
   class Hostility {
     public:
       using HostilityFunc = bool(__fastcall*)(RE::Actor*, RE::Actor*, int, uint8_t);

@@ -23,13 +23,8 @@ namespace SG::Registry{
 
       auto [it, inserted] = actorStates.try_emplace(formID);
 
-      if (inserted)
-        logger::info("Created ActorState: {} {:08X}",
-          actor->GetName(),
-          formID
-        );
-
-      return &it->second;
+      if (it)
+        return &it->second;
     }
   }
 
@@ -64,8 +59,6 @@ namespace SG::Registry{
     auto* state = FindActorState(actor);
     if (!state) return;
 
-    state->nextStateGameTime = 0.0f;
-    state->fleeStartTime = 0.0f;
     state->cowerStartTime = 0.0f;
   }
 

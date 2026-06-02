@@ -9,20 +9,20 @@
 
 namespace SG::Hooks {
   bool ActivateText::Thunk(
-    RE::TESBoundObject*,
+    RE::TESBoundObject* a_this,
     RE::TESObjectREFR* a_target,
     RE::BSString& a_dest
   ) {
     auto* actor = a_target ? a_target->As<RE::Actor>() : nullptr;
-    if (!actor) return func(nullptr, a_target, a_dest);
+    if (!actor) return func(a_this, a_target, a_dest);
 
     bool yielded = Registry::RuntimeCache::HasActorState(actor);
-    if (!yielded) return func(nullptr, a_target, a_dest);
+    if (!yielded) return func(a_this, a_target, a_dest);
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return func(nullptr, a_target, a_dest);
+    if (!state) return func(a_this, a_target, a_dest);
 
-    if (state->playerInteracted) return func(nullptr, a_target, a_dest);
+    if (state->playerInteracted) return func(a_this, a_target, a_dest);
 
     // Vanilla text for recover only, custom for cower, none for the rest
     switch (state->actorState) {
@@ -41,7 +41,7 @@ namespace SG::Hooks {
     auto* player = RE::PlayerCharacter::GetSingleton();
     if (player) player->UpdateCrosshairs();
 
-    return func(nullptr, a_target, a_dest);
+    return func(a_this, a_target, a_dest);
   }
 
   void ActivateText::Install() {

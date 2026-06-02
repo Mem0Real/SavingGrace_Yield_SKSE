@@ -6,8 +6,6 @@
 #include "Data/ActorState.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/AliasSystem.h"
-#include "Systems/SchedulerSystem.h"
 
 namespace {
   constexpr std::uint32_t kRecordType = 'YLDS';   // Yield State
@@ -24,8 +22,6 @@ namespace SG::Serialization {
 
     bool playerInteracted;
 
-    float nextStateGameTime;
-    float fleeStartTime;
     float cowerStartTime;
   };
 
@@ -54,8 +50,6 @@ namespace SG::Serialization {
         state.fleeChaseTicks,
         state.postYieldHits,
         state.playerInteracted,
-        state.nextStateGameTime,
-        state.fleeStartTime,
         state.cowerStartTime
       };
 
@@ -64,7 +58,6 @@ namespace SG::Serialization {
         return;
       }
     }
-    // logger::info("Saved {} yielded actors", count);
   }
 
   void Load(SKSE::SerializationInterface* intfc) {
@@ -107,22 +100,13 @@ namespace SG::Serialization {
         state->postYieldHits = data.postYieldHits;
         state->fleeChaseTicks = data.fleeChaseTicks;
         state->playerInteracted = data.playerInteracted;
-        state->nextStateGameTime = data.nextStateGameTime;
-        state->fleeStartTime = data.fleeStartTime;
         state->cowerStartTime = data.cowerStartTime;
       }
     }
-    // logger::info("Loaded actor states");
   }
 
   void Revert(SKSE::SerializationInterface*) {
-    Systems::Scheduler::Stop();
-
-    Systems::Alias::Reset();
-
     Registry::RuntimeCache::Clear();
-
-    // logger::info("Serialization Reverted.");
   }
 
   void Register() {
@@ -132,7 +116,5 @@ namespace SG::Serialization {
     serialization->SetSaveCallback(Save);
     serialization->SetLoadCallback(Load);
     serialization->SetRevertCallback(Revert);
-
-    // logger::info("Serialization Registered.");
   }
 }

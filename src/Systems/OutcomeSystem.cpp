@@ -3,15 +3,15 @@
 #include "Systems/OutcomeSystem.h"
 
 #include "Registry/RuntimeCache.h"
+#include "Systems/YieldSystem.h"
 #include "Systems/DelaySystem.h"
-#include "Systems/YieldAltSystem.h"
 
 namespace SG::Systems {
   namespace Outcome {
     void Spare(RE::Actor* actor) {
       if (!actor) return;
 
-      YieldAlt::EnterRecover(actor);
+      Yield::EnterRecover(actor);
     }
 
     void Confiscate(RE::Actor* actor) {
@@ -61,22 +61,24 @@ namespace SG::Systems {
         );
       }
 
-      YieldAlt::EnterRecover(actor);
+      Yield::EnterRecover(actor);
     }
 
     void Execute(RE::Actor* actor) {
       if (!actor) return;
 
-      Delay::DelayedCall(actor, 0.3f, [](RE::Actor* actor) {
+      Delayed(0.5f, [handle = actor->GetHandle()]() {
+        auto* actor = handle.get().get();
         if (!actor) return;
+
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
         actor->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
 
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (player) player->UpdateCrosshairs();
       });
-
-
     }
   }
 }

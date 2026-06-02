@@ -1,139 +1,193 @@
 #include "pch.h"
 
-#include <RE/S/SkyrimVM.h>
-#include <RE/I/IStackCallbackFunctor.h>
-
-#include "Systems/YieldAltSystem.h"
+#include "Systems/YieldSystem.h"
 
 #include "AI/ActorFilter.h"
-#include "Forms/FormLocator.h"
+#include "Data/YieldType.h"
+#include "Events/AnimationEventHandler.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/AliasSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanupSystem.h"
 #include "Systems/DelaySystem.h"
-#include "Systems/PackageSystem.h"
-#include "Systems/FactionSystem.h"
 
-namespace SG::Systems::Yield {
+namespace SG::Systems {
+  namespace Yield {
+    void EnterBleedout(RE::Actor* actor) {
+      if (!actor) return;
 
-  void EnterBleedout(RE::Actor* actor) {
-    if (!actor) return;
+      logger::info("EnterBleedout");
 
-    auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
-    if (!state) return;
+      actor->NotifyAnimationGraph("BleedoutStart");
 
-    actor->NotifyAnimationGraph("BleedoutStart");
+      auto& flags = actor->GetActorRuntimeData().boolFlags;
 
-    // Flash ghost state to yielding actor so that nearby
-    // npcs stop attacking him/her
-    auto skyrimVM = RE::SkyrimVM::GetSingleton();
-    auto vm = skyrimVM ? skyrimVM->impl : nullptr;
-    if (vm) {
-      // Cast the FormType to VMTypeID so the handle policy recognizes it
-      auto typeID = static_cast<RE::VMTypeID>(actor->GetFormType());
-      auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, actor);
+      // flags.set(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
+      flags.set(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+      flags.set(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
+      flags.set(RE::Actor::BOOL_FLAGS::kCastingDisabled);
 
-      RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
-      auto args = RE::MakeFunctionArguments(true);
-      vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
+      actor->InitiateDoNothingPackage();
+      actor->AddAnimationGraphEventSink(Events::AnimationEventHandler::GetSingleton());   // Register sink
+
+      auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
+      state->actorState = YieldState::Bleedout;
+
+      // Combat Suppression
+      Combat::StopCombat(actor);
+
+      Delayed(0.5f, [handle = actor->GetHandle()]() {
+        auto* actor = handle.get().get();
+        if (!actor) return;
+
+        Combat::FlushNearbyCombat(actor);
+      });
     }
 
-    Systems::Alias::Assign(actor); // Assign NPC to a quest alias slot
-    Systems::Combat::StopCombat(actor);
-    Systems::Faction::Set(actor, YieldState::Bleedout); // Add a custom package with rank for package management
+    void EnterCower(RE::Actor* actor) {
+      if (!actor) return;
 
-    // Start the timer to change packages once the bleedout completes
-    // Timer is then tracked in the Update function of the EscapeSystem file
-    state->nextStateGameTime =
-      RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
+      logger::info("EnterCower");
 
-    Delay::DelayedCall(
-      actor,
-      0.5f / 360.0f,
-      [actor](RE::Actor* target) {
+      actor->NotifyAnimationGraph("IdleForceDefaultState");
 
-        // TODO make sure we can't make this one better
-        // feels expensive no?
-        Combat::FlushNearbyCombat(target); // Flush nearby hostiles to stop combat
+      auto& flags = actor->GetActorRuntimeData().boolFlags;
+      flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
 
-        // Reverse Ghost State
-        auto skyrimVM = RE::SkyrimVM::GetSingleton();
-        auto vm = skyrimVM ? skyrimVM->impl : nullptr;
-        if (vm) {
-          auto typeID = static_cast<RE::VMTypeID>(target->GetFormType());
-          auto handle = skyrimVM->handlePolicy.GetHandleForObject(typeID, target);
+      actor->InitiateDoNothingPackage();
 
-          RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
-          auto args = RE::MakeFunctionArguments(false);
-          vm->DispatchMethodCall(handle, "ObjectReference", "SetGhost", args, cb);
-        }
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
+      if (!state) return;
+
+      state->actorState = YieldState::Cower;
+      // state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
+
+      // Fires once 30 secs reached, if player hasn't interacted the npc goes to recover
+      Delayed(30.f, [handle = actor->GetHandle()]() {
+        auto* actor = handle.get().get();
+        if (!actor) return;
+
+        auto* state = Registry::RuntimeCache::FindActorState(actor);
+
+        if (!state || state->actorState != YieldState::Cower)
+          return;
+
+        if (state->playerInteracted) return;
+
+        EnterRecover(actor);
+      });
+    }
+
+    // void EnterRecover(RE::Actor* actor) {
+    //   if (!actor) return;
+
+    //   logger::info("EnterRecover");
+
+    //   actor->NotifyAnimationGraph("IdleDefaultActorState");
+
+    //   auto& flags = actor->GetActorRuntimeData().boolFlags;
+    //   flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
+    //   flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+    //   flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
+    //   flags.reset(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
+    //   flags.reset(RE::Actor::BOOL_FLAGS::kCastingDisabled);
+
+    //   auto* state = Registry::RuntimeCache::FindActorState(actor);
+    //   if (!state) return;
+
+    //   state->actorState = YieldState::Recover;
+    //   auto* player = RE::PlayerCharacter::GetSingleton();
+
+    //   Delay::DelayedCall(actor, 3.0f, [player](RE::Actor* actor) {
+    //     if (!actor || !player) return;
+
+    //     actor->InitiateFlee(
+    //       player,        // a_fleeRef: flee FROM player
+    //       false,         // a_runOnce: false so they keep fleeing
+    //       true,          // a_knows: they know about the threat
+    //       false,         // a_combatMode: not while in combat
+    //       nullptr,       // a_cell: auto-detect
+    //       nullptr,       // a_ref: auto-detect
+    //       12000.0f,      // a_fleeFromDist
+    //       12000.0f       // a_fleeToDist: flee far away
+    //     );
+
+    //     actor->EvaluatePackage(true);
+    //   });
+    // }
+
+    void EnterRecover(RE::Actor* actor) {
+      if (!actor) return;
+
+      auto& flags = actor->GetActorRuntimeData().boolFlags;
+      flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
+      flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+      flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
+      flags.reset(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
+      flags.reset(RE::Actor::BOOL_FLAGS::kCastingDisabled);
+
+      actor->NotifyAnimationGraph("BleedoutStop");
+
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
+      if (!state) return;
+      state->actorState = YieldState::Recover;
+
+      // For Named NPCs/ Guards: resume normal life
+      if (actor->GetActorBase()->IsUnique() || actor->IsGuard()) {
+        actor->SetActivationBlocked(false);
+        actor->EvaluatePackage(true, true);
       }
-    );
 
-    actor->EvaluatePackage(true);
-  }
+      // For Generic NPCs
+      actor->EvaluatePackage(true, true);
+      actor->InitiateDoNothingPackage();    // Prevent wandering while flee takes effect
 
-  void EnterFlee(RE::Actor* actor) {
-    if (!actor) return;
-
-    actor->NotifyAnimationGraph("BleedoutStop");
-
-    // Change rank so that we can switch to the "Flee" package
-    Systems::Faction::Set(actor, YieldState::Flee);
-
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    // Initiialize flee timer like before
-    state->fleeStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-
-    actor->EvaluatePackage(true);
-  }
-
-  void EnterCower(RE::Actor* actor) {
-    if (!actor) return;
-
-    Systems::Faction::Set(actor, YieldState::Cower);
-
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    state->cowerStartTime = RE::Calendar::GetSingleton()->GetHoursPassed();
-    // state->playerInteracted = false;
-
-    actor->EvaluatePackage(true);
-  }
-
-  void EnterRecovery(RE::Actor* actor) {
-    if (!actor) return;
-
-    // actor->NotifyAnimationGraph("IdleDefaultActorState");
-
-    Systems::Faction::Set(actor, YieldState::Recover);
-
-    actor->EvaluatePackage(true);
-  }
-
-  void EnterLastStand(RE::Actor* actor) {
-    if (!actor) return;
+      auto* player = RE::PlayerCharacter::GetSingleton();
+      if(!player) return;
 
 
-    Systems::Alias::Release(actor);   // CAREFUL!!
-    Systems::Combat::StartCombat(actor);
+      actor->InitiateFlee(
+        player,        // a_fleeRef: flee FROM player
+        false,         // a_runOnce: false so they keep fleeing
+        true,          // a_knows: they know about the threat
+        false,         // a_combatMode: not while in combat
+        nullptr,       // a_cell: auto-detect
+        nullptr,       // a_ref: auto-detect
+        12000.0f,      // a_fleeFromDist
+        12000.0f       // a_fleeToDist: flee far away
+      );
 
-    Systems::Faction::Unset(actor); // Remove default "Yield" faction
-    Systems::Faction::Set(actor, YieldState::LastStand);  // Add aggressive "LastStand" faction
+      actor->EvaluatePackage(true);
+    }
 
-    actor->EvaluatePackage(true);
-  }
+    void EnterLastStand(RE::Actor* actor) {
+      if (!actor) return;
 
-  void StopYield(RE::Actor* actor) {
-    if (!actor) return;
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
+      if (!state) return;
 
-    if (AI::IsDisposableActor(actor))
-      Systems::Cleanup::Actor(actor);
+      state->actorState = YieldState::LastStand;
 
-    Systems::Cleanup::Clean(actor);
+      auto& flags = actor->GetActorRuntimeData().boolFlags;
+
+      flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
+      flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+      flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
+      flags.reset(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
+      flags.reset(RE::Actor::BOOL_FLAGS::kCastingDisabled);
+
+      actor->NotifyAnimationGraph("BleedoutStop");
+
+      Combat::StartCombat(actor);
+      actor->EvaluatePackage(true, true);
+    }
+
+    void StopYield(RE::Actor* actor) {
+      logger::info("Stopped yield for {}", actor->GetName());
+
+      // if (AI::IsDisposableActor(actor))
+      //   Combat::Cleanup::Actor(actor);
+
+      Cleanup::Clean(actor);
+    }
   }
 }

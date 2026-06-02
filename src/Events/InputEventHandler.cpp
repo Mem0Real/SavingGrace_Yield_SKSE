@@ -70,11 +70,7 @@ namespace SG::Events {
 
         auto* player = RE::PlayerCharacter::GetSingleton();
         if(player) player->UpdateCrosshairs();
-
-        // return RE::BSEventNotifyControl::kContinue;
       }
-
-      return RE::BSEventNotifyControl::kContinue;
     }
     return RE::BSEventNotifyControl::kContinue;
   }
