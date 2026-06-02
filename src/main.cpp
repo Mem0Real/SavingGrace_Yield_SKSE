@@ -15,18 +15,11 @@
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
-      // SG::Forms::LoadForms();
-      // SG::Systems::Alias::Initialize();
-      // SG::Systems::Scheduler::Start();
-
       SG::Core::Events::Register(); // Entry Point
       SG::Hooks::ActivateText::Install();
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
-      // SG::Systems::Alias::Initialize();
-      // SG::Systems::Alias::Restore();
-
       SG::Systems::Scheduler::Start();
       break;
 
@@ -45,9 +38,6 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
 
   SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
-  SG::Hooks::Package::Install();
-
-  // SG::Debug::DumpAddresses();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

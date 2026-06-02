@@ -11,12 +11,11 @@
 
 namespace SG::Systems {
   namespace Cleanup {
-
     void Animation(RE::Actor* actor) {
       if (!actor) return;
 
       actor->NotifyAnimationGraph("BleedoutStop");
-      actor->NotifyAnimationGraph("IdleForceDefaultState");
+      actor->NotifyAnimationGraph("IdleDefaultActorState");
     }
 
     void States(RE::Actor* actor) {
@@ -31,8 +30,7 @@ namespace SG::Systems {
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
 
-      if(dead)
-        actor->SetActivationBlocked(false);
+      if(dead) actor->SetActivationBlocked(false);
 
       Input::executeHeld = false;
     }

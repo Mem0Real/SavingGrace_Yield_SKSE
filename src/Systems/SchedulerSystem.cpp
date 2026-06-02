@@ -5,12 +5,12 @@
 
 #include "Systems/SchedulerSystem.h"
 
+#include "AI/ActorFilter.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/DelaySystem.h"
 #include "Systems/EscapeSystem.h"
-
-#include "Utils/DebugKey.h"
 
 namespace SG::Systems::Scheduler {
   namespace {
@@ -21,7 +21,6 @@ namespace SG::Systems::Scheduler {
 
     void Process() {
       Delay::Update();
-      Debug::Update();
 
       std::vector<RE::Actor*> removeList;
 
@@ -37,8 +36,12 @@ namespace SG::Systems::Scheduler {
           }
       });
 
-      for (auto* actor : removeList)
+      for (auto* actor : removeList) {
         Registry::RuntimeCache::RemoveActorState(actor);
+
+        if (AI::IsDisposableActor(actor))
+          Systems::Cleanup::Actor(actor);
+      }
     }
 
     void Tick(std::stop_token stopToken) {

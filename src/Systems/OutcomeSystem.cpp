@@ -75,6 +75,8 @@ namespace SG::Systems {
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (player) player->UpdateCrosshairs();
       });
+
+
     }
   }
 }

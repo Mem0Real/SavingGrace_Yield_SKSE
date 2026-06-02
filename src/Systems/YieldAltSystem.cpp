@@ -107,10 +107,8 @@ namespace SG::Systems::YieldAlt {
     logger::info("EnterRecover");
 
     actor->NotifyAnimationGraph("IdleDefaultActorState");
-    actor->EvaluatePackage(true, true);
 
     auto& flags = actor->GetActorRuntimeData().boolFlags;
-
     flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
     flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
     flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
@@ -123,22 +121,22 @@ namespace SG::Systems::YieldAlt {
     state->actorState = YieldState::Recover;
     auto* player = RE::PlayerCharacter::GetSingleton();
 
-    // Delay::DelayedCall(actor, 1.0f, [player](RE::Actor* actor) {
-    //   if (!actor | !player) return;
+    Delay::DelayedCall(actor, 3.0f, [player](RE::Actor* actor) {
+      if (!actor || !player) return;
 
-    //   actor->InitiateFlee(
-    //     player,        // a_fleeRef: flee FROM player
-    //     false,         // a_runOnce: false so they keep fleeing
-    //     true,          // a_knows: they know about the threat
-    //     false,         // a_combatMode: not while in combat
-    //     nullptr,       // a_cell: auto-detect
-    //     nullptr,       // a_ref: auto-detect
-    //     12000.0f,      // a_fleeFromDist
-    //     12000.0f       // a_fleeToDist: flee far away
-    //   );
+      actor->InitiateFlee(
+        player,        // a_fleeRef: flee FROM player
+        false,         // a_runOnce: false so they keep fleeing
+        true,          // a_knows: they know about the threat
+        false,         // a_combatMode: not while in combat
+        nullptr,       // a_cell: auto-detect
+        nullptr,       // a_ref: auto-detect
+        12000.0f,      // a_fleeFromDist
+        12000.0f       // a_fleeToDist: flee far away
+      );
 
-    //   actor->EvaluatePackage(true);
-    // });
+      actor->EvaluatePackage(true);
+    });
   }
 
   // void EnterRecover(RE::Actor* actor) {
@@ -207,8 +205,8 @@ namespace SG::Systems::YieldAlt {
   void StopYield(RE::Actor* actor) {
     logger::info("Stopped yield for {}", actor->GetName());
 
-    if (AI::IsDisposableActor(actor))
-      Systems::Cleanup::Actor(actor);
+    // if (AI::IsDisposableActor(actor))
+    //   Systems::Cleanup::Actor(actor);
 
     Systems::Cleanup::Clean(actor);
   }

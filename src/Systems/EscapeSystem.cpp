@@ -59,7 +59,6 @@ namespace SG::Systems::Escape {
       // }
 
       case YieldState::Cower: {
-
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (!player) return;
 

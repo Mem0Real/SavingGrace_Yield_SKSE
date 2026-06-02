@@ -19,14 +19,13 @@ namespace SG::Events {
     const RE::TESHitEvent* event,
     RE::BSTEventSource<RE::TESHitEvent>*
   ) {
+ if (!event) return RE::BSEventNotifyControl::kContinue;
 
-    if (!event) return RE::BSEventNotifyControl::kContinue;
-
-    auto* aggressor =  event->cause ? event->cause->As<RE::Actor>() :  nullptr;
+    auto* aggressor =  event->cause ? event->cause->As<RE::Actor>() : nullptr;
     if (!aggressor) return RE::BSEventNotifyControl::kContinue;
 
     // If aggressor isn't the pc or companion, skiddadle outta here
-    if (!(AI::IsPlayerOrFollower(aggressor)))
+    if (!AI::IsPlayerOrFollower(aggressor))
       return RE::BSEventNotifyControl::kContinue;
 
     // Run multiple checks to validate npc in qn
