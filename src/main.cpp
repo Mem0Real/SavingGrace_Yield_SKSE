@@ -5,6 +5,7 @@
 #include "Hooks/HostilityHook.h"
 #include "Registry/RuntimeCache.h"
 #include "Serialization/Serialization.h"
+#include "Systems/DelaySystem.h"
 #include "Utils/DebugUtils.h"
 
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
@@ -33,6 +34,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
 
   SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
+  SG::Systems::StartDelayed();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

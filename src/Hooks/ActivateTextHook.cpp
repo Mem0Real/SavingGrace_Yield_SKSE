@@ -16,32 +16,27 @@ namespace SG::Hooks {
     auto* actor = a_target ? a_target->As<RE::Actor>() : nullptr;
     if (!actor) return func(a_this, a_target, a_dest);
 
-    bool yielded = Registry::RuntimeCache::HasActorState(actor);
-    if (!yielded) return func(a_this, a_target, a_dest);
-
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return func(a_this, a_target, a_dest);
 
-    if (state->playerInteracted) return func(a_this, a_target, a_dest);
-
-    // Vanilla text for recover only, custom for cower, none for the rest
-    switch (state->actorState) {
-      case YieldState::Bleedout:
-      case YieldState::Flee:
-        return false;
-
-      case YieldState::Cower:
-        a_dest = Systems::Interaction::GetPrompt();
-        return true;
-
-      default:
-        break;
+    // Only let default activation through when the NPC is fully done
+    if (state->actorState == YieldState::None ||
+        state->actorState == YieldState::Finished) {
+      return func(a_this, a_target, a_dest);
     }
 
-    auto* player = RE::PlayerCharacter::GetSingleton();
-    if (player) player->UpdateCrosshairs();
+    // Already interacted — keep blocked until state clears
+    if (state->playerInteracted)
+      return false;
 
-    return func(a_this, a_target, a_dest);
+    // Cower: show our custom prompt
+    if (state->actorState == YieldState::Cower) {
+      a_dest = Systems::Interaction::GetPrompt();
+      return true;
+    }
+
+    // All other yield states: block default activation entirely
+    return false;
   }
 
   void ActivateText::Install() {

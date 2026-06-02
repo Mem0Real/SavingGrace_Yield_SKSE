@@ -23,8 +23,7 @@ namespace SG::Registry{
 
       auto [it, inserted] = actorStates.try_emplace(formID);
 
-      if (it)
-        return &it->second;
+      return &it->second;
     }
   }
 

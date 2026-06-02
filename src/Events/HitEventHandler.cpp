@@ -19,7 +19,7 @@ namespace SG::Events {
     const RE::TESHitEvent* event,
     RE::BSTEventSource<RE::TESHitEvent>*
   ) {
- if (!event) return RE::BSEventNotifyControl::kContinue;
+    if (!event) return RE::BSEventNotifyControl::kContinue;
 
     auto* aggressor =  event->cause ? event->cause->As<RE::Actor>() : nullptr;
     if (!aggressor) return RE::BSEventNotifyControl::kContinue;
@@ -38,7 +38,7 @@ namespace SG::Events {
       Runtime cache is the main source of truth
       Most data is stored and tracked from this registry
       -> This Check if NPC already in system
-    */
+      */
     if (Registry::RuntimeCache::HasActorState(target)) {
       auto* state = Registry::RuntimeCache::FindActorState(target);
 
@@ -58,22 +58,22 @@ namespace SG::Events {
           case YieldState::Cower:
           case YieldState::Recover:
 
-            Registry::RuntimeCache::ResetState(target);
+          Registry::RuntimeCache::ResetState(target);
 
-            state->fleeChaseTicks++;  // Different from postYieldHits since this specifically targets post bleedout
+          state->fleeChaseTicks++;  // Different from postYieldHits since this specifically targets post bleedout
 
-            if (state->fleeChaseTicks >= 2) {
-              Systems::Yield::EnterLastStand(target);
-              return RE::BSEventNotifyControl::kContinue;
-            }
-
-            // Entry point to the FSM game logic
-            Systems::Yield::EnterCower(target);
-
+          if (state->fleeChaseTicks >= 2) {
+            Systems::Yield::EnterLastStand(target);
             return RE::BSEventNotifyControl::kContinue;
+          }
+
+          // Entry point to the FSM game logic
+          Systems::Yield::EnterCower(target);
+
+          return RE::BSEventNotifyControl::kContinue;
 
           default:
-            break;
+          break;
         }
       } else
         return RE::BSEventNotifyControl::kContinue;

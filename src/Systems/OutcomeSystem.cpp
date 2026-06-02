@@ -67,14 +67,10 @@ namespace SG::Systems {
     void Execute(RE::Actor* actor) {
       if (!actor) return;
 
-      Delayed(0.5f, [handle = actor->GetHandle()]() {
-        auto* actor = handle.get().get();
-        if (!actor) return;
+      Delayed(actor->GetHandle(), 0.2f / 360.f, [](RE::Actor* actorPtr) {
+        if (!actorPtr) return;
 
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
-
-        actor->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
+        actorPtr->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
 
         auto* player = RE::PlayerCharacter::GetSingleton();
         if (player) player->UpdateCrosshairs();

@@ -1,10 +1,13 @@
 #pragma once
 
-namespace SG::Systems::Yield{
-  void EnterBleedout(RE::Actor*);
-  void EnterFlee(RE::Actor*);
-  void EnterCower(RE::Actor*);
-  void EnterRecover(RE::Actor*);
-  void EnterLastStand(RE::Actor*);
-  void StopYield(RE::Actor*);
+namespace RE {
+    class Actor;
+}
+
+namespace SG::Systems::Yield {
+    void EnterBleedout(RE::Actor* actor);
+    void EnterCower(RE::Actor* actor);
+    void EnterRecover(RE::Actor* actor);
+    void EnterLastStand(RE::Actor* actor);
+    void StopYield(RE::Actor* actor);
 }
