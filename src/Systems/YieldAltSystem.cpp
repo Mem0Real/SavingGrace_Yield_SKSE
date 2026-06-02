@@ -2,20 +2,17 @@
 
 #include "Systems/YieldAltSystem.h"
 
+#include "AI/ActorFilter.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
+#include "Systems/CleanupSystem.h"
 
 namespace SG::Systems::YieldAlt {
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
     logger::info("EnterBleedout");
-
-    auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
-    if (!state) return;
-
-    state->actorState = YieldState::Bleedout;
 
     actor->NotifyAnimationGraph("BleedoutStart");
 
@@ -28,7 +25,14 @@ namespace SG::Systems::YieldAlt {
 
     actor->InitiateDoNothingPackage();
 
+    auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
+    if (!state) return;
+
+    state->actorState = YieldState::Bleedout;
+
     Systems::Combat::StopCombat(actor);
+
+    // TODO Add CombatSuppress here.
 
     state->nextStateGameTime = RE::Calendar::GetSingleton()->GetHoursPassed() + (6.0f / 360.0f);
   }
@@ -38,17 +42,17 @@ namespace SG::Systems::YieldAlt {
 
     logger::info("EnterFlee");
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    state->actorState = YieldState::Flee;
-
     actor->NotifyAnimationGraph("BleedoutStop");
 
     auto& flags = actor->GetActorRuntimeData().boolFlags;
 
     flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
     flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
+    if (!state) return;
+
+    state->actorState = YieldState::Flee;
 
     auto* player = RE::PlayerCharacter::GetSingleton();
 
@@ -59,7 +63,7 @@ namespace SG::Systems::YieldAlt {
       false,         // a_combatMode: not while in combat
       nullptr,       // a_cell: auto-detect
       nullptr,       // a_ref: auto-detect
-      5000.0f,        // a_fleeFromDist
+      800.0f,        // a_fleeFromDist
       10000.0f       // a_fleeToDist: flee far away
     );
 
@@ -71,16 +75,15 @@ namespace SG::Systems::YieldAlt {
     if (!actor) return;
 
     logger::info("EnterCower");
+    actor->NotifyAnimationGraph("IdleCowering");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
     state->actorState = YieldState::Cower;
 
-    actor->NotifyAnimationGraph("IdleCowering");
-
     auto& flags = actor->GetActorRuntimeData().boolFlags;
-    flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
+    // flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
 
     actor->InitiateDoNothingPackage();
 
@@ -94,20 +97,18 @@ namespace SG::Systems::YieldAlt {
 
     logger::info("EnterRecover");
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    state->actorState = YieldState::Recover;
-
-    // actor->NotifyAnimationGraph("IdleDefaultActorState");
-
     auto& flags = actor->GetActorRuntimeData().boolFlags;
 
     flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
     flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
-    flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
+    // flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
     // flags.reset(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
     // flags.reset(RE::Actor::BOOL_FLAGS::kCastingDisabled);
+
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
+    if (!state) return;
+
+    state->actorState = YieldState::Recover;
 
     auto* player = RE::PlayerCharacter::GetSingleton();
 
@@ -118,8 +119,8 @@ namespace SG::Systems::YieldAlt {
       false,         // a_combatMode: not while in combat
       nullptr,       // a_cell: auto-detect
       nullptr,       // a_ref: auto-detect
-      5000.0f,      // a_fleeFromDist
-      10000.0f       // a_fleeToDist: flee far away
+      15000.0f,      // a_fleeFromDist
+      30000.0f       // a_fleeToDist: flee far away
     );
 
     actor->EvaluatePackage(true);
@@ -143,9 +144,9 @@ namespace SG::Systems::YieldAlt {
 
     actor->NotifyAnimationGraph("BleedoutStop");
 
-    actor->NotifyAnimationGraph("IdleForceDefaultState");
+    actor->NotifyAnimationGraph("IdleDefaultActorState");
 
-    Systems::Combat::StopCombat(actor);
+    Systems::Combat::StartCombat(actor);
 
     actor->EvaluatePackage(true, true);
   }
@@ -153,9 +154,9 @@ namespace SG::Systems::YieldAlt {
   void StopYield(RE::Actor* actor) {
     logger::info("Stopped yield for {}", actor->GetName());
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
+    if (AI::IsDisposableActor(actor))
+      Systems::Cleanup::Actor(actor);
 
-    state->actorState = YieldState::Finished;
+    Systems::Cleanup::Clean(actor);
   }
 }

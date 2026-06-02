@@ -18,20 +18,7 @@ namespace SG::Systems {
 
       if (state->playerInteracted) return false;
 
-      // if (state->playerInteracted) return false;
-
       return state->actorState == YieldState::Cower;
-
-      // switch (state->actorState) {
-      //   case YieldState::Cower:
-      //     return true;
-
-      //   case YieldState::Flee:
-      //     return false;
-
-      //   default:
-      //     return false;
-      // }
     }
 
     Intent GetIntent() {
@@ -78,7 +65,7 @@ namespace SG::Systems {
       if(state) state->playerInteracted = true;
 
       Systems::Cleanup::Combat(actor);
-      Systems::Cleanup::UI(actor);
+      Systems::Cleanup::UIElements(actor);
     }
   }
 }

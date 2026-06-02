@@ -3,15 +3,15 @@
 #include "Systems/OutcomeSystem.h"
 
 #include "Registry/RuntimeCache.h"
-#include "Systems/YieldSystem.h"
 #include "Systems/DelaySystem.h"
+#include "Systems/YieldAltSystem.h"
 
 namespace SG::Systems {
   namespace Outcome {
     void Spare(RE::Actor* actor) {
       if (!actor) return;
 
-      Yield::EnterRecovery(actor);
+      YieldAlt::EnterRecover(actor);
     }
 
     void Confiscate(RE::Actor* actor) {
@@ -61,7 +61,7 @@ namespace SG::Systems {
         );
       }
 
-      Yield::EnterRecovery(actor);
+      YieldAlt::EnterRecover(actor);
     }
 
     void Execute(RE::Actor* actor) {

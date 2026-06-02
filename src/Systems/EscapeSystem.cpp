@@ -5,7 +5,6 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/InteractionSystem.h"
-#include "Systems/YieldSystem.h"
 #include "Systems/YieldAltSystem.h"
 
 namespace SG::Systems::Escape {
@@ -14,7 +13,10 @@ namespace SG::Systems::Escape {
       return;
 
     // Block activation system if bleeding, fleeing or cowering
-    actor->SetActivationBlocked(state.actorState != YieldState::None && state.actorState != YieldState::Recover);
+    actor->SetActivationBlocked(
+      state.actorState != YieldState::None &&
+      state.actorState != YieldState::Recover
+    );
 
     switch(state.actorState) {
       case YieldState::None:
@@ -65,7 +67,7 @@ namespace SG::Systems::Escape {
         auto currentTime = RE::Calendar::GetSingleton()->GetHoursPassed();
 
         float abandonTime = 30.f / 360.0f;
-        float minDistance = 4000.f;
+        float minDistance = 2000.f;
 
         bool playerGone = distance >= minDistance;
         bool timeout = (currentTime - state.cowerStartTime) >= abandonTime;

@@ -22,8 +22,7 @@ namespace SG::Hooks {
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return func(nullptr, a_target, a_dest);
 
-    if (state->playerInteracted)
-      return func(nullptr, a_target, a_dest);
+    if (state->playerInteracted) return func(nullptr, a_target, a_dest);
 
     // Vanilla text for recover only, custom for cower, none for the rest
     switch (state->actorState) {

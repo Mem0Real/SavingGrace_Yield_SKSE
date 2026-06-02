@@ -7,7 +7,6 @@
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanupSystem.h"
-#include "Systems/YieldSystem.h"
 #include "Systems/YieldAltSystem.h"
 
 namespace SG::Events {

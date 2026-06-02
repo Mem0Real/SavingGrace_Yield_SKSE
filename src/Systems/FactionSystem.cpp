@@ -5,7 +5,6 @@
 #include "Data/YieldType.h"
 #include "Forms/FormLocator.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/YieldSystem.h"
 #include "Systems/InteractionSystem.h"
 
 namespace SG::Systems::Faction {

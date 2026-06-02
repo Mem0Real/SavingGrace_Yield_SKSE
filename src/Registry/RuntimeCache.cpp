@@ -67,8 +67,6 @@ namespace SG::Registry{
     state->nextStateGameTime = 0.0f;
     state->fleeStartTime = 0.0f;
     state->cowerStartTime = 0.0f;
-
-    // state->playerInteracted = false;
   }
 
   void RuntimeCache::RestoreState(RE::FormID formID, const ActorState& state) {

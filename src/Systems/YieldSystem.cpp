@@ -3,7 +3,7 @@
 #include <RE/S/SkyrimVM.h>
 #include <RE/I/IStackCallbackFunctor.h>
 
-#include "Systems/YieldSystem.h"
+#include "Systems/YieldAltSystem.h"
 
 #include "AI/ActorFilter.h"
 #include "Forms/FormLocator.h"
@@ -50,7 +50,7 @@ namespace SG::Systems::Yield {
 
     Delay::DelayedCall(
       actor,
-      0.5f / 3600.0f,
+      0.5f / 360.0f,
       [actor](RE::Actor* target) {
 
         // TODO make sure we can't make this one better

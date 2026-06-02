@@ -15,16 +15,18 @@
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
+      // SG::Forms::LoadForms();
+      // SG::Systems::Alias::Initialize();
+      // SG::Systems::Scheduler::Start();
+
       SG::Core::Events::Register(); // Entry Point
-      SG::Forms::LoadForms();
       SG::Hooks::ActivateText::Install();
-      SG::Systems::Alias::Initialize();
-      SG::Systems::Scheduler::Start();
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
-      SG::Systems::Alias::Initialize();
-      SG::Systems::Alias::Restore();
+      // SG::Systems::Alias::Initialize();
+      // SG::Systems::Alias::Restore();
+
       SG::Systems::Scheduler::Start();
       break;
 

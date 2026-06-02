@@ -25,13 +25,16 @@ namespace SG::Systems {
       Registry::RuntimeCache::ResetState(actor);
     }
 
-    void UI(RE::Actor* actor) {
+    void UIElements(RE::Actor* actor, bool dead) {
       if (!actor) return;
+
+      logger::info("Cleared UI");
 
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
 
-      actor->SetActivationBlocked(false);
+      if(dead)
+        actor->SetActivationBlocked(false);
 
       Input::executeHeld = false;
     }
@@ -45,9 +48,7 @@ namespace SG::Systems {
     void Actor(RE::Actor* actor) {
       if (!actor) return;
 
-      Alias::Release(actor);
       Combat::StopCombat(actor);
-      Faction::Unset(actor, true);
 
       actor->Disable();
     }
@@ -58,14 +59,9 @@ namespace SG::Systems {
       auto* state = Registry::RuntimeCache::FindActorState(actor);
       if (!state) return;
 
-      Alias::Release(actor);
-      Faction::Unset(actor, dead);
+      UIElements(actor, dead);
 
-      Input::executeHeld = false;
-
-      state->actorState = YieldState::Finished;
-
-      UI(actor);
+      state->actorState = dead ? YieldState::None : YieldState::Finished;
 
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
