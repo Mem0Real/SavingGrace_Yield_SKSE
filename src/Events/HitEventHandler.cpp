@@ -35,11 +35,12 @@ namespace SG::Events {
     if (!target || !AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
 
-    // If NPC already in system
+    /*
+      Runtime cache is the main source of truth
+      Most data is stored and tracked from this registry
+      -> This Check if NPC already in system
+    */
     if (Registry::RuntimeCache::HasActorState(target)) {
-
-      // Runtime cache is the main source of truth
-      // Most data is stored and tracked from this registry
       auto* state = Registry::RuntimeCache::FindActorState(target);
 
       if (state && state->actorState != YieldState::LastStand) {
@@ -54,7 +55,7 @@ namespace SG::Events {
 
         // Re-initiate flee
         switch (state->actorState) {
-          case YieldState::Flee:
+          // case YieldState::Flee:
           case YieldState::Cower:
           case YieldState::Recover:
 
@@ -68,7 +69,7 @@ namespace SG::Events {
             }
 
             // Entry point to the FSM game logic
-            Systems::YieldAlt::EnterFlee(target);
+            Systems::YieldAlt::EnterCower(target);
 
             return RE::BSEventNotifyControl::kContinue;
 

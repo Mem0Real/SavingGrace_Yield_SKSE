@@ -64,7 +64,6 @@ namespace SG::Systems {
       auto* state = Registry::RuntimeCache::FindActorState(actor);
       if(state) state->playerInteracted = true;
 
-      Systems::Cleanup::Combat(actor);
       Systems::Cleanup::UIElements(actor);
     }
   }

@@ -28,8 +28,6 @@ namespace SG::Systems {
     void UIElements(RE::Actor* actor, bool dead) {
       if (!actor) return;
 
-      logger::info("Cleared UI");
-
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
 
