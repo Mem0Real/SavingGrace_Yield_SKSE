@@ -7,30 +7,28 @@ namespace SG::YieldData {
   using namespace SG::Shared;
 
   void BuildFleePackage(RE::Actor* actor, RE::Actor* from) {
-    if (!actor || !from) {
-      logger::error("BuildFleePackage: null args");
-      return;
+    if (!actor || !from) return;
+
+    g_targetActor = actor;
+
+    g_createdPackage = RE::TESPackage::CreatePackage(RE::PACKAGE_PROCEDURE_TYPE::kFleeNotCombat);
+    if (!g_createdPackage) return;
+
+    // Set package type to Flee
+    g_createdPackage->packData.packType = RE::PACKAGE_TYPE::kFleeNotCombat;
+
+    // Ignore combat — pure fear, no fighting back
+    g_createdPackage->packData.packFlags.set(RE::PACKAGE_DATA::GeneralFlag::kIgnoreCombat);
+
+    // Set the flee target (who to run FROM)
+    if (!g_createdPackage->packTarg) {
+      g_createdPackage->packTarg = new RE::PackageTarget();
     }
+    g_createdPackage->packTarg->targType = 0;  // kRef — reference handle
+    g_createdPackage->packTarg->target.handle = RE::ObjectRefHandle(from);
 
-    // ── Primary: Create a proper flee package ──
-    auto* fleePkg = RE::TESPackage::CreatePackage(RE::PACKAGE_PROCEDURE_TYPE::kFleeNotCombat);
-    if (fleePkg) {
-      fleePkg->packData.packType = RE::PACKAGE_TYPE::kFlee;
-      fleePkg->packData.packFlags.set(RE::PACKAGE_DATA::GeneralFlag::kIgnoreCombat);
+    // Optional but good: unset weapon, always sneak for a scared look
+    // Not accessible through headers, so rely on CreatePackage defaults.
 
-      if (fleePkg->packTarg) {
-        fleePkg->packTarg->targType = 0;
-        fleePkg->packTarg->target.handle = RE::ObjectRefHandle(from);
-      }
-
-      actor->PutCreatedPackage(fleePkg, false, false, false);
-      logger::info("BuildFleePackage: Package created and applied for {}", actor->GetName());
-      return;
-    }
-
-    // ── Fallback: CreatePackage failed — use InitiateFlee (vtable, no RELOCATION_ID) ──
-    logger::warn("BuildFleePackage: CreatePackage failed — falling back to InitiateFlee for {}",
-      actor->GetName());
-
-  }
-}
+    actor->PutCreatedPackage(g_createdPackage, false, false, false);
+  }}

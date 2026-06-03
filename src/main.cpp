@@ -3,7 +3,7 @@
 #include "Core/Events.h"
 #include "Hooks/ActivateTextHook.h"
 #include "Hooks/HostilityHook.h"
-// #include "Hooks/PackageHook.h"
+#include "Hooks/PackageHook.h"
 #include "Registry/RuntimeCache.h"
 #include "Serialization/Serialization.h"
 #include "Systems/DelaySystem.h"
@@ -35,7 +35,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
 
   SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
-  // SG::Hooks::Package::Install();
+  SG::Hooks::Package::Install();
   SG::Systems::StartDelayed();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
