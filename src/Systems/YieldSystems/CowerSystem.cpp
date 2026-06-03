@@ -24,7 +24,7 @@ namespace SG::Systems::Yield {
     auto& flags = actor->GetActorRuntimeData().boolFlags;
     flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
 
-    actor->EvaluatePackage(true, true);
+    // actor->EvaluatePackage(true, true);
     actor->NotifyAnimationGraph("IdleCowering");
     actor->SetActivationBlocked(false);
 

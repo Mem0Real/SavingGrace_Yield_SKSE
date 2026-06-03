@@ -201,7 +201,6 @@ namespace SG::YieldData {
     auto* process = actor->GetActorRuntimeData().currentProcess;
     if (process) {
       process->SetRunOncePackage(g_createdPackage, actor);
-      actor->EvaluatePackage(true, true);
     }
   }
 }

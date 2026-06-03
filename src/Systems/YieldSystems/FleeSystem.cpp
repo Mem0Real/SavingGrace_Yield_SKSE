@@ -46,7 +46,7 @@ namespace SG::Systems::Yield {
       else
         actorPtr->InitiateDoNothingPackage();    // fallback
 
-      // actorPtr->EvaluatePackage(true, true);
+      actorPtr->EvaluatePackage(true, true);
 
       // Cower after flee delay
       Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {
