@@ -39,10 +39,15 @@ namespace SG::Systems::Yield {
       // Build & apply the flee pkg
       auto* player = RE::PlayerCharacter::GetSingleton();
 
-      if (player) YieldData::BuildFleePackage(actorPtr, player);
-      else actorPtr->InitiateDoNothingPackage();    // fallback
+      if (player) {
+        YieldData::BuildFleePackage(actorPtr, player);
+      }
+      else {
+        actorPtr->InitiateDoNothingPackage();    // fallback
+      }
 
       actorPtr->EvaluatePackage(true, true);
+      logger::info("EnterFlee: EvP done for {}", actorPtr->GetName());
 
       // Cower after flee duration
       Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {

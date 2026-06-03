@@ -57,6 +57,8 @@ namespace SG::Systems::Yield {
       YieldData::BuildFleePackage(actorPtr, player);
       actorPtr->EvaluatePackage(true);
 
+      logger::info("EnterRecover: EvP done for {}", actorPtr->GetName());
+
       // After running for a while, disappear
       Delayed(actorPtr->GetHandle(), YieldData::k_RecoverDuration, [](RE::Actor* actor2) {
         if (!actor2) return;
