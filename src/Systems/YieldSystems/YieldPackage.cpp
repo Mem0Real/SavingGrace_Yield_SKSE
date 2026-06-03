@@ -13,7 +13,7 @@ namespace SG::YieldData {
     }
 
     // ── Primary: Create a proper flee package ──
-    auto* fleePkg = RE::TESPackage::CreatePackage(RE::PACKAGE_PROCEDURE_TYPE::kFlee);
+    auto* fleePkg = RE::TESPackage::CreatePackage(RE::PACKAGE_PROCEDURE_TYPE::kFleeNotCombat);
     if (fleePkg) {
       fleePkg->packData.packType = RE::PACKAGE_TYPE::kFlee;
       fleePkg->packData.packFlags.set(RE::PACKAGE_DATA::GeneralFlag::kIgnoreCombat);
