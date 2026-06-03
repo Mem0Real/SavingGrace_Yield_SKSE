@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "Utils/DebugUtils.h"
-#include "Data/SharedState.h"
+#include "Data/SharedData.h"
 
 namespace SG::Debug {
 

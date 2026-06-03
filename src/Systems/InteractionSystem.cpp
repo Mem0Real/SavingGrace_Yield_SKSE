@@ -17,7 +17,7 @@ namespace SG::Systems {
       if (!state) return false;
       if (state->playerInteracted) return false;
 
-      return state->actorState == YieldState::Cower;
+      return state->yieldState == YieldState::Cower;
     }
 
     Intent GetIntent() {
@@ -46,6 +46,15 @@ namespace SG::Systems {
     void HandleInteraction(RE::Actor* actor) {
       if (!actor) return;
 
+      // Prevent double-interaction
+      auto* state = Registry::RuntimeCache::FindActorState(actor);
+      if (!state || state->playerInteracted) return;
+      state->playerInteracted = true;
+
+      // Block activation immediately
+      actor->SetActivationBlocked(true);
+      state->yieldState = YieldState::Recover;
+
       switch (GetIntent()) {
         case Intent::Spare:
           Outcome::Spare(actor);
@@ -59,9 +68,6 @@ namespace SG::Systems {
           Outcome::Execute(actor);
           break;
       }
-
-      auto* state = Registry::RuntimeCache::FindActorState(actor);
-      if(state) state->playerInteracted = true;
 
       Systems::Cleanup::UIElements(actor);
     }

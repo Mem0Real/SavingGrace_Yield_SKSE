@@ -49,7 +49,7 @@ namespace SG::Registry{
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return false;
 
-    return state->actorState != YieldState::None;
+    return state->yieldState != YieldState::None;
   }
 
   void RuntimeCache::ResetState(RE::Actor* actor) {
@@ -57,8 +57,6 @@ namespace SG::Registry{
 
     auto* state = FindActorState(actor);
     if (!state) return;
-
-    state->cowerStartTime = 0.0f;
   }
 
   void RuntimeCache::RestoreState(RE::FormID formID, const ActorState& state) {

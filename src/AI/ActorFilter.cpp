@@ -51,11 +51,12 @@ namespace SG::AI {
     return actor->IsPlayerTeammate();
   }
 
-  bool IsDisposableActor(RE::Actor* actor) {
+  bool IsGenericNPC(RE::Actor* actor) {
     if (!actor) return false;
     if (actor->IsEssential()) return false;
     if (actor->GetActorBase()->IsUnique()) return false;
+    if (actor->IsGuard()) return false;
 
-    return !IsHostileNPC(actor);
+    return true;
   }
 }

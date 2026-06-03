@@ -9,6 +9,7 @@ namespace SG::Utils::YieldUtils {
   bool IsYieldedState(YieldState state) {
     switch (state) {
       case YieldState::Bleedout:
+      case YieldState::GettingUp:
       case YieldState::Flee:
       case YieldState::Cower:
       case YieldState::Recover:
@@ -21,7 +22,7 @@ namespace SG::Utils::YieldUtils {
 
   bool IsYielded(RE::Actor* actor) {
     auto* state = Registry::RuntimeCache::FindActorState(actor);
-    return state && IsYieldedState(state->actorState);
+    return state && IsYieldedState(state->yieldState);
   }
 
   bool IsYieldedGuard(RE::Actor* actor) {

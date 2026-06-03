@@ -20,22 +20,19 @@ namespace SG::Hooks {
     if (!state) return func(a_this, a_target, a_dest);
 
     // Only let default activation through when the NPC is fully done
-    if (state->actorState == YieldState::None ||
-        state->actorState == YieldState::Finished) {
+    if (state->yieldState == YieldState::None ||
+        state->yieldState == YieldState::Finished) {
       return func(a_this, a_target, a_dest);
     }
 
-    // Already interacted — keep blocked until state clears
     if (state->playerInteracted)
       return false;
 
-    // Cower: show our custom prompt
-    if (state->actorState == YieldState::Cower) {
+    if (state->yieldState == YieldState::Cower) {
       a_dest = Systems::Interaction::GetPrompt();
       return true;
     }
 
-    // All other yield states: block default activation entirely
     return false;
   }
 

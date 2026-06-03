@@ -29,54 +29,46 @@ namespace SG::Events {
       return RE::BSEventNotifyControl::kContinue;
 
     // Run multiple checks to validate npc in qn
-    RE::Actor* target = event->target ? event->target->As<RE::Actor>() : nullptr;
-
+    auto* target = event->target ? event->target->As<RE::Actor>() : nullptr;
     if (!target || !AI::IsValidActor(target))
       return RE::BSEventNotifyControl::kContinue;
 
-    /*
-      Runtime cache is the main source of truth
-      Most data is stored and tracked from this registry
-      -> This Check if NPC already in system
-      */
-    if (Registry::RuntimeCache::HasActorState(target)) {
-      auto* state = Registry::RuntimeCache::FindActorState(target);
+    auto* state = Registry::RuntimeCache::FindActorState(target);
 
-      if (state && state->actorState != YieldState::LastStand) {
-        ++state->postYieldHits;
+    // Already in the yield system
+    if (state &&
+      state->yieldState != YieldState::None &&
+      state->yieldState != YieldState::Finished
+    ) {
 
-        // Enter Last Stand
-        if (state->postYieldHits >= 3) {
+      state->postYieldHits++;
+
+      if (state->postYieldHits >= 3 &&
+        state->yieldState != YieldState::LastStand
+      ) {
           Systems::Cleanup::Animation(target);
           Systems::Yield::EnterLastStand(target);
           return RE::BSEventNotifyControl::kContinue;
-        }
+      }
 
-        // Re-initiate flee
-        switch (state->actorState) {
-          // case YieldState::Flee:
-          case YieldState::Cower:
-          case YieldState::Recover:
-
-          Registry::RuntimeCache::ResetState(target);
-
-          state->fleeChaseTicks++;  // Different from postYieldHits since this specifically targets post bleedout
-
-          if (state->fleeChaseTicks >= 2) {
-            Systems::Yield::EnterLastStand(target);
-            return RE::BSEventNotifyControl::kContinue;
-          }
-
-          // Entry point to the FSM game logic
-          Systems::Yield::EnterCower(target);
-
+      switch (state->yieldState) {
+        case YieldState::Bleedout:
+          state->bleedoutHits++;
           return RE::BSEventNotifyControl::kContinue;
 
-          default:
-          break;
-        }
-      } else
-        return RE::BSEventNotifyControl::kContinue;
+        case YieldState::Flee:
+        case YieldState::Cower:
+        case YieldState::GettingUp:
+          Systems::Yield::EnterFlee(target);
+          return RE::BSEventNotifyControl::kContinue;
+
+        case YieldState::Recover:
+          Systems::Cleanup::Animation(target);
+          Systems::Yield::EnterLastStand(target);
+          return RE::BSEventNotifyControl::kContinue;
+      }
+
+      return RE::BSEventNotifyControl::kContinue;
     }
 
     // Add a small delay before calculating threshold

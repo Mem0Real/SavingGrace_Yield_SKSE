@@ -17,12 +17,10 @@ namespace SG::Serialization {
     RE::FormID formID;
 
     std::uint8_t yieldState;
-    std::uint8_t fleeChaseTicks;
+    std::uint8_t bleedoutHits;
     std::uint8_t postYieldHits;
 
     bool playerInteracted;
-
-    float cowerStartTime;
   };
 
   void Save(SKSE::SerializationInterface* intfc) {
@@ -41,16 +39,15 @@ namespace SG::Serialization {
     }
 
     for (auto& [formID, state] : states) {
-      if (state.actorState == YieldState::None)
+      if (state.yieldState == YieldState::None)
         continue;
 
       SavedActorState data {
         formID,
-        static_cast<std::uint8_t>(state.actorState),
-        state.fleeChaseTicks,
+        static_cast<std::uint8_t>(state.yieldState),
+        state.bleedoutHits,
         state.postYieldHits,
         state.playerInteracted,
-        state.cowerStartTime
       };
 
       if (!intfc->WriteRecordData(data)) {
@@ -96,11 +93,10 @@ namespace SG::Serialization {
 
         auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
 
-        state->actorState = static_cast<YieldState>(data.yieldState);
+        state->yieldState = static_cast<YieldState>(data.yieldState);
         state->postYieldHits = data.postYieldHits;
-        state->fleeChaseTicks = data.fleeChaseTicks;
+        state->bleedoutHits = data.bleedoutHits;
         state->playerInteracted = data.playerInteracted;
-        state->cowerStartTime = data.cowerStartTime;
       }
     }
   }
