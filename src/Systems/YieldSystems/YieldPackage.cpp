@@ -11,16 +11,18 @@ namespace SG::YieldData {
     if (!actor || !from) {
       return;
     }
-    auto* fleePackage = Forms::GetFleePackage();
-    auto* fleeFarPackage = Forms::GetFleeFarPackage();
 
-    auto* a = reinterpret_cast<std::uint8_t*>(fleePackage->data);
-    auto* b = reinterpret_cast<std::uint8_t*>(fleeFarPackage->data);
+    actor->InitiateFlee(
+      from,           // a_fleeRef: flee FROM player
+      false,          // a_runOnce: false so they keep fleeing
+      true,           // a_knows: they know about the threat
+      false,          // a_combatMode: not while in combat
+      nullptr,        // a_cell: auto-detect
+      from,           // a_ref: auto-detect
+      800.0f,         // a_fleeFromDist
+      800.0f          // a_fleeToDist: flee far away
+    );
 
-    for (int i = 0; i < 256; i++) {
-      if (a[i] != b[i]) {
-        logger::info("DIFF byte[{}] CK={:02X} Far={:02X}", i, a[i], b[i]);
-      }
-    }
+    logger::info("Initiated Flee package for {}", actor->GetName());
   }
 }

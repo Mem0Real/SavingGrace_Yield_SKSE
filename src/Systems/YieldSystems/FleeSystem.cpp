@@ -16,7 +16,7 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
-    // Phase 1: Get yo a$$ up from the ground
+    // Phase 1: Get up from the ground
     state->yieldState = YieldState::GettingUp;
 
     auto& flags = actor->GetActorRuntimeData().boolFlags;
@@ -24,7 +24,7 @@ namespace SG::Systems::Yield {
     flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
 
     actor->NotifyAnimationGraph("BleedoutStop");
-    actor->NotifyAnimationGraph("IdleDefaultActorState");
+    // actor->NotifyAnimationGraph("IdleDefaultActorState");
     actor->SetActivationBlocked(true);
 
     // Phase 2: Calmate calmate.. settle standing animation
@@ -40,15 +40,15 @@ namespace SG::Systems::Yield {
       auto* player = RE::PlayerCharacter::GetSingleton();
 
       if (player) {
+        logger::info("Run!");
         YieldData::BuildFleePackage(actorPtr, player);
       }
-      else {
+      else
         actorPtr->InitiateDoNothingPackage();    // fallback
-      }
 
-      actorPtr->EvaluatePackage(true, true);
+      actorPtr->EvaluatePackage(true);
 
-      // Cower after flee duration
+      // Cower after flee delay
       Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {
         if (!actor2) return;
 
