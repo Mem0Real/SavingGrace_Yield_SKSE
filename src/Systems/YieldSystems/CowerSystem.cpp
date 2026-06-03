@@ -12,9 +12,11 @@ namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
     if (!actor) return;
 
+    logger::info("Entered Cower State.");
+
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
-    state->yieldState = YieldState::GettingUp;
+    state->yieldState = YieldState::Cower;
 
     // Stop fleeing, block movement
     actor->InitiateDoNothingPackage();

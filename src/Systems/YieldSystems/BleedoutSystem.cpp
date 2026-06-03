@@ -12,6 +12,8 @@ namespace SG::Systems::Yield {
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
+    logger::info("Entered Bleedout State.");
+
     auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
     if (!state) return;
 

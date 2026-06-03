@@ -46,6 +46,8 @@ namespace SG::Systems {
     void HandleInteraction(RE::Actor* actor) {
       if (!actor) return;
 
+      logger::info("HandleInteraction");
+
       // Prevent double-interaction
       auto* state = Registry::RuntimeCache::FindActorState(actor);
       if (!state || state->playerInteracted) return;

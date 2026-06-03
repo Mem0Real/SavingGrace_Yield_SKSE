@@ -17,7 +17,6 @@ namespace SG::Serialization {
     RE::FormID formID;
 
     std::uint8_t yieldState;
-    std::uint8_t bleedoutHits;
     std::uint8_t postYieldHits;
 
     bool playerInteracted;
@@ -45,7 +44,6 @@ namespace SG::Serialization {
       SavedActorState data {
         formID,
         static_cast<std::uint8_t>(state.yieldState),
-        state.bleedoutHits,
         state.postYieldHits,
         state.playerInteracted,
       };
@@ -95,7 +93,6 @@ namespace SG::Serialization {
 
         state->yieldState = static_cast<YieldState>(data.yieldState);
         state->postYieldHits = data.postYieldHits;
-        state->bleedoutHits = data.bleedoutHits;
         state->playerInteracted = data.playerInteracted;
       }
     }

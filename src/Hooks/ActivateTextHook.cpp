@@ -25,13 +25,15 @@ namespace SG::Hooks {
       return func(a_this, a_target, a_dest);
     }
 
-    if (state->playerInteracted)
-      return false;
+    if (state->playerInteracted) return false;
 
     if (state->yieldState == YieldState::Cower) {
       a_dest = Systems::Interaction::GetPrompt();
       return true;
     }
+
+    auto* player = RE::PlayerCharacter::GetSingleton();
+    if (player) player->UpdateCrosshairs();
 
     return false;
   }

@@ -12,6 +12,8 @@ namespace SG::Systems::Yield {
   void EnterRecover(RE::Actor* actor) {
     if (!actor) return;
 
+    logger::info("Entered Recover State.");
+
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
     state->yieldState = YieldState::Recover;
@@ -56,7 +58,7 @@ namespace SG::Systems::Yield {
       actorPtr->EvaluatePackage(true);
 
       // After running for a while, disappear
-      Delayed(actorPtr->GetHandle(), YieldData::k_FleeRecoverDuration, [](RE::Actor* actor2) {
+      Delayed(actorPtr->GetHandle(), YieldData::k_RecoverDuration, [](RE::Actor* actor2) {
         if (!actor2) return;
 
         auto* st2 = Registry::RuntimeCache::FindActorState(actor2);

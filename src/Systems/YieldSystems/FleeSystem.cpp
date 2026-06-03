@@ -11,6 +11,8 @@ namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
     if (!actor) return;
 
+    logger::info("Entered Flee State.");
+
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
@@ -48,6 +50,8 @@ namespace SG::Systems::Yield {
 
         auto* st2 = Registry::RuntimeCache::FindActorState(actor2);
         if (!st2|| st2->yieldState != YieldState::Flee) return;
+
+        actor2->SetActivationBlocked(false);
 
         EnterCower(actor2);
       });
