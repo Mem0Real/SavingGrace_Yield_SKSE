@@ -47,7 +47,6 @@ namespace SG::Systems::Yield {
       }
 
       actorPtr->EvaluatePackage(true, true);
-      logger::info("EnterFlee: EvP done for {}", actorPtr->GetName());
 
       // Cower after flee duration
       Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {
