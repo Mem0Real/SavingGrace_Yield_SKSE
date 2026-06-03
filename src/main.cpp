@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "Core/Events.h"
+#include "Forms/FormLocator.h"
 #include "Hooks/ActivateTextHook.h"
 #include "Hooks/HostilityHook.h"
 #include "Hooks/PackageHook.h"
@@ -14,6 +15,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
     case SKSE::MessagingInterface::kDataLoaded:
       SG::Core::Events::Register(); // Entry Point
       SG::Hooks::ActivateText::Install();
+      SG::Forms::LoadForms();
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:

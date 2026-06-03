@@ -11,7 +11,7 @@ namespace SG::Events {
     }
 
     RE::BSEventNotifyControl AnimationEventHandler::ProcessEvent(
-        const RE::BSAnimationGraphEvent* event,
+        const RE::BSAnimationGraphEvent*,
         RE::BSTEventSource<RE::BSAnimationGraphEvent>*
     ) {
         // Reserved for future animation-driven triggers.
