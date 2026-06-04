@@ -5,6 +5,7 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
+#include "Systems/CleanupSystem.h"
 
 namespace SG::Systems::Yield {
   void EnterLastStand(RE::Actor* actor) {
@@ -12,21 +13,14 @@ namespace SG::Systems::Yield {
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
+
     state->yieldState = YieldState::LastStand;
 
-    // Remove all yield flags
-    auto& flags = actor->GetActorRuntimeData().boolFlags;
-    flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
-    flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
-    flags.reset(RE::Actor::BOOL_FLAGS::kMovementBlocked);
-    flags.reset(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
-    flags.reset(RE::Actor::BOOL_FLAGS::kCastingDisabled);
-    actor->SetActivationBlocked(true);
-
-    actor->NotifyAnimationGraph("BleedoutStop");
-
-    // Re-Enter combat
+    Systems::Cleanup::Animation(actor);
+    Systems::Cleanup::Flags(actor);
+    Systems::Cleanup::UIElements(actor);
     Systems::Combat::StartCombat(actor);
+
     actor->EvaluatePackage(true, true);
   }
 }

@@ -16,26 +16,16 @@ namespace SG::Hooks {
     auto* actor = a_target ? a_target->As<RE::Actor>() : nullptr;
     if (!actor) return func(a_this, a_target, a_dest);
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return func(a_this, a_target, a_dest);
-
-    // Only let default activation through when the NPC is fully done
-    if (state->yieldState == YieldState::None ||
-        state->yieldState == YieldState::Finished) {
+    if (!Systems::Interaction::CanInteract(actor))
       return func(a_this, a_target, a_dest);
-    }
 
-    if (state->playerInteracted) return false;
-
-    if (state->yieldState == YieldState::Cower) {
-      a_dest = Systems::Interaction::GetPrompt();
-      return true;
-    }
+    // NPC is in system & not interacted with yet -> show custom UI.
+    a_dest = Systems::Interaction::GetPrompt();
 
     auto* player = RE::PlayerCharacter::GetSingleton();
     if (player) player->UpdateCrosshairs();
 
-    return false;
+    return true;
   }
 
   void ActivateText::Install() {

@@ -11,6 +11,5 @@ namespace SG {
     Cower,
     Recover,
     LastStand,
-    Finished
   };
 }

@@ -30,7 +30,8 @@ namespace SG::Events {
 
     logger::info("{} died. Cleaning yield data.", actor->GetName());
 
-    Systems::Cleanup::Clean(actor, true); //(Actor*, dead)
+    Systems::Cleanup::UIElements(actor);
+    Systems::Cleanup::Actor(actor); //(Actor*, dead)
 
     return RE::BSEventNotifyControl::kContinue;
   }

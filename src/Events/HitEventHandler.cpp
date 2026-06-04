@@ -37,9 +37,7 @@ namespace SG::Events {
 
     // Already in the yield system
     if (state &&
-      state->yieldState != YieldState::None &&
-      state->yieldState != YieldState::Finished
-    ) {
+      state->yieldState != YieldState::None) {
 
       state->postYieldHits++;
 
@@ -85,7 +83,11 @@ namespace SG::Events {
 
         // Initial Entry Point to the FSM game loop (first bleedout state)
         if ((currentHealth / maxHealth) < 0.95f)
+
           Systems::Yield::EnterBleedout(actor);
+
+          // Block default interaction
+          Systems::Cleanup::UIElements(actor, true);    //(RE::Actor* actor, bool blocked)
       });
 
     return RE::BSEventNotifyControl::kContinue;

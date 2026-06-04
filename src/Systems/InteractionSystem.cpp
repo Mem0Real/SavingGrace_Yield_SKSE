@@ -3,7 +3,7 @@
 #include "Systems/InteractionSystem.h"
 
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
+#include "Systems/DelaySystem.h"
 #include "Systems/InputSystem.h"
 #include "Systems/OutcomeSystem.h"
 
@@ -14,10 +14,11 @@ namespace SG::Systems {
       if (!actor) return false;
 
       auto* state = Registry::RuntimeCache::FindActorState(actor);
-      if (!state) return false;
+       if (!state) return false;
+
       if (state->playerInteracted) return false;
 
-      return state->yieldState == YieldState::Cower;
+      return true;
     }
 
     Intent GetIntent() {
@@ -46,22 +47,12 @@ namespace SG::Systems {
     void HandleInteraction(RE::Actor* actor) {
       if (!actor) return;
 
-      logger::info("HandleInteraction");
-
       // Prevent double-interaction
       auto* state = Registry::RuntimeCache::FindActorState(actor);
       if (!state || state->playerInteracted) return;
       state->playerInteracted = true;
 
-      // Block activation immediately
-      actor->SetActivationBlocked(true);
-      state->yieldState = YieldState::Recover;
-
       switch (GetIntent()) {
-        case Intent::Spare:
-          Outcome::Spare(actor);
-          break;
-
         case Intent::Confiscate:
           Outcome::Confiscate(actor);
           break;
@@ -69,9 +60,11 @@ namespace SG::Systems {
         case Intent::Execute:
           Outcome::Execute(actor);
           break;
-      }
 
-      Systems::Cleanup::UIElements(actor);
+        case Intent::Spare:
+          Outcome::Spare(actor);
+          break;
+      }
     }
   }
 }

@@ -5,7 +5,9 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/DelaySystem.h"
+#include "Systems/YieldPackage.h"
 
 namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
@@ -23,11 +25,9 @@ namespace SG::Systems::Yield {
     flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
     flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
 
-    actor->NotifyAnimationGraph("BleedoutStop");
-    // actor->NotifyAnimationGraph("IdleDefaultActorState");
-    actor->SetActivationBlocked(true);
+    Systems::Cleanup::Animation(actor);
 
-    // Phase 2: Calmate calmate.. settle standing animation
+    // Phase 2: Wait for bleedout -> standing transition before swapping package to flee
     Delayed(actor->GetHandle(), YieldData::k_GettingUpDuration, [](RE::Actor* actorPtr) {
       if (!actorPtr) return;
 
@@ -39,23 +39,17 @@ namespace SG::Systems::Yield {
       // Build & apply the flee pkg
       auto* player = RE::PlayerCharacter::GetSingleton();
 
-      if (player) {
-        logger::info("Run!");
-        YieldData::BuildFleePackage(actorPtr, player);
-      }
-      else
-        actorPtr->InitiateDoNothingPackage();    // fallback
+      if (player) YieldPackage::InjectFleePackage(actorPtr, player);
+      else actorPtr->InitiateDoNothingPackage();    // fallback
 
       actorPtr->EvaluatePackage(true, true);
 
-      // Cower after flee delay
+      // Officially in flee state: Next start the timer for cower
       Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {
         if (!actor2) return;
 
         auto* st2 = Registry::RuntimeCache::FindActorState(actor2);
         if (!st2|| st2->yieldState != YieldState::Flee) return;
-
-        actor2->SetActivationBlocked(false);
 
         EnterCower(actor2);
       });

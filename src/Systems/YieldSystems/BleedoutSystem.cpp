@@ -5,6 +5,7 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/DelaySystem.h"
 

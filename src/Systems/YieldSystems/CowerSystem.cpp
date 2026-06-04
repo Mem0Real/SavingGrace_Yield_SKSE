@@ -6,7 +6,9 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CleanupSystem.h"
 #include "Systems/DelaySystem.h"
+#include "Systems/YieldPackage.h"
 
 namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
@@ -18,21 +20,20 @@ namespace SG::Systems::Yield {
     if (!state) return;
     state->yieldState = YieldState::Cower;
 
-    // Stop fleeing, block movement
     actor->InitiateDoNothingPackage();
 
     auto& flags = actor->GetActorRuntimeData().boolFlags;
     flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
 
-    // actor->EvaluatePackage(true, true);
-    actor->NotifyAnimationGraph("IdleCowering");
-    actor->SetActivationBlocked(false);
-
     auto* player = RE::PlayerCharacter::GetSingleton();
-    if (player)
-      player->UpdateCrosshairs();
 
-    // Abandon timeout: auto-recover if no player interact
+    if (player) YieldPackage::InjectCowerPackage(actor, player);
+    else actor->InitiateDoNothingPackage();    // fallback
+
+    actor->EvaluatePackage(true, true);
+
+    // Two ways to exit from cower. 1) Through Interaction system, 2) Timeout
+    // 2* Abandon timeout: auto-recover if no player interact
     Delayed(actor->GetHandle(), YieldData::k_CowerTimeout, [](RE::Actor* actorPtr) {
       if (!actorPtr) return;
 

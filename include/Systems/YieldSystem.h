@@ -10,5 +10,4 @@ namespace SG::Systems::Yield {
     void EnterCower(RE::Actor* actor);
     void EnterRecover(RE::Actor* actor);
     void EnterLastStand(RE::Actor* actor);
-    void StopYield(RE::Actor* actor);
 }

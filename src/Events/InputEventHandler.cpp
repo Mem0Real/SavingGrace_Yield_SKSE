@@ -4,6 +4,7 @@
 
 #include "Systems/InputSystem.h"
 #include "Systems/InteractionSystem.h"
+#include "Systems/InputSystem.h"
 
 namespace SG::Events {
 
@@ -25,10 +26,9 @@ namespace SG::Events {
 
     auto ref = crosshair->target[0].get();
     auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
+    if (!actor) return RE::BSEventNotifyControl::kContinue;
 
-    if (!actor)
-      return RE::BSEventNotifyControl::kContinue;
-
+    // If npc isn't in valid state to be intracted, exit to vanilla
     if (!Systems::Interaction::CanInteract(actor))
       return RE::BSEventNotifyControl::kContinue;
 
@@ -72,6 +72,7 @@ namespace SG::Events {
         if(player) player->UpdateCrosshairs();
       }
     }
-    return RE::BSEventNotifyControl::kContinue;
+    return RE::BSEventNotifyControl::kStop;
+    // return RE::BSEventNotifyControl::kContinue;
   }
 }
