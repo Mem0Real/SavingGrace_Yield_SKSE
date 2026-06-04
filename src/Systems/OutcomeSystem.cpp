@@ -22,7 +22,6 @@ namespace SG::Systems::Outcome {
         Delayed(actor->GetHandle(), YieldData::k_BleedoutDuration, [](RE::Actor* actorPtr) {
           if (!actorPtr) return;
           actorPtr->NotifyAnimationGraph("BleedoutStop");
-
           Yield::EnterRecover(actorPtr);
         });
         break;
