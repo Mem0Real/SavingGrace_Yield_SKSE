@@ -6,9 +6,10 @@
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/CleanupSystem.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/CleanUpSystem.h"
+// #include "Systems/DelaySystem.h"
 #include "Systems/YieldPackage.h"
+#include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
   void EnterRecover(RE::Actor* actor) {
@@ -20,69 +21,47 @@ namespace SG::Systems::Yield {
     if (!state) return;
     state->yieldState = YieldState::Recover;
 
-    Systems::Cleanup::Animation(actor);
-    Systems::Cleanup::Flags(actor);
-    Systems::Combat::StopCombat(actor);
+    CleanUp::Animation(actor);
+    CleanUp::Flags(actor);
+    Combat::StopCombat(actor);
 
     // 2sec delay to bypass inventory acess on confiscate
-    Delayed(actor->GetHandle(), 2.f, [](RE::Actor* actorPtr) {
-      Systems::Cleanup::UIElements(actorPtr); // Re-enable activation
-    });
+    // Delayed(actor->GetHandle(), 2.f, [](RE::Actor* actorPtr) {
+    // CleanUp::UIElements(actor); // Re-enable activation
+    // });
 
-    actor->EvaluatePackage(true, true);
+    // actor->EvaluatePackage(true, true);
 
     /* Recover is different for the two categories
       1. If NPC Guard/Essential/Protected... reset their state and continue what they were doing
       2. If Generic npcs like bandits, forsworn,... , run away for a while then disapper or fight
-    */
+      */
 
-    // Named NPCs / Guards: resume normal life
+    // Named NPCs / Guards
     if (actor->GetActorBase()->IsUnique() || actor->IsGuard()) {
-      Systems::Cleanup::Actor(actor);
+      // CleanUp::Actor(actor);
       logger::info("{} recovered to normal life.", actor->GetName());
+
+      state->yieldState = YieldState::Finished;    // Remove from yield system
       return;
     }
 
-    // Generic NPCs: thank player then travel away [HAVENT IMPLEMENTED]
-    // Brief delay to let the EvaluatePackage settle, then flee
-    Delayed(actor->GetHandle(), YieldData::k_HighFiveDelay, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
+    auto* player = RE::PlayerCharacter::GetSingleton();
+    actor->InitiateFlee(
+      player,        // a_fleeRef: flee FROM player
+      false,         // a_runOnce: false so they keep fleeing
+      true,          // a_knows: they know about the threat
+      false,         // a_combatMode: not while in combat
+      nullptr,       // a_cell: auto-detect
+      nullptr,       // a_ref: auto-detect
+      5000.0f,        // a_fleeFromDist
+      10000.0f       // a_fleeToDist: flee far away
+    );
 
-      auto* st = Registry::RuntimeCache::FindActorState(actorPtr);
-      if (!st || st->yieldState != YieldState::Recover) return;
-
-      auto* player = RE::PlayerCharacter::GetSingleton();
-      if (!player) return;
-
-      YieldPackage::InjectRecoverPackage(actorPtr, player);
-      actorPtr->EvaluatePackage(true, true);
-
-      // After running for a while, disappear
-      Delayed(actorPtr->GetHandle(), YieldData::k_RecoverDuration, [](RE::Actor* actor2) {
-        if (!actor2) return;
-
-        auto* st2 = Registry::RuntimeCache::FindActorState(actor2);
-        if (!st2 || st2->yieldState != YieldState::Recover) return;
-
-        auto* plyr = RE::PlayerCharacter::GetSingleton();
-        if (!plyr) {
-          actor2->Disable();
-          return;
-        }
-
-        // Check distance after homie running for a while
-        float distance = actor2->GetPosition().GetDistance(plyr->GetPosition());
-        constexpr float k_MinDistance = 500.f;
-
-        // If player follows npc to the end, he will turn aggressive again
-        if (distance < k_MinDistance) {
-          Systems::Cleanup::Animation(actor2);
-          EnterLastStand(actor2);
-        } else {
-          logger::info("{} fled and ws disabled", actor2->GetName());
-          actor2->Disable();
-        }
-      });
-    });
+    // Register time to transition to exit/deletion state
+    auto now = Utils::GameTime::Now();
+    state->stateStartTime = now;
+    state->nextStateTime = now + YieldData::k_recoverDuration;
+    state->nextUpdateTime = 0.0f;
   }
 }

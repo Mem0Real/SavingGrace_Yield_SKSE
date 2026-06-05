@@ -5,39 +5,14 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/CleanUpSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Systems::Outcome {
   void Spare(RE::Actor* actor) {
     if (!actor) return;
 
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state) return;
-
-    // TODO: Play a 'Thank you' line
-    switch (state->yieldState) {
-      case YieldState::Bleedout:
-        Delayed(actor->GetHandle(), YieldData::k_BleedoutDuration, [](RE::Actor* actorPtr) {
-          if (!actorPtr) return;
-          actorPtr->NotifyAnimationGraph("BleedoutStop");
-          Yield::EnterRecover(actorPtr);
-        });
-        break;
-
-      case YieldState::Cower:
-        Delayed(actor->GetHandle(), YieldData::k_GettingUpDuration, [](RE::Actor* actorPtr) {
-          if (!actorPtr) return;
-          Cleanup::Animation(actorPtr);
-          Yield::EnterRecover(actorPtr);
-        });
-        break;
-
-      default:
-        Yield::EnterRecover(actor);
-        break;
-    }
+    Yield::EnterRecover(actor);
   }
 
   void Confiscate(RE::Actor* actor) {
@@ -93,13 +68,17 @@ namespace SG::Systems::Outcome {
   void Execute(RE::Actor* actor) {
     if (!actor) return;
 
-    Delayed(actor->GetHandle(), 0.2f / 360.f, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
-
-      actorPtr->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
+    SKSE::GetTaskInterface()->AddTask([handle = actor->GetHandle()]() {
+      auto actorPtr = handle.get().get();
 
       auto* player = RE::PlayerCharacter::GetSingleton();
       if (player) player->UpdateCrosshairs();
+
+      CleanUp::Actor(actorPtr);
+      CleanUp::Flags(actorPtr);
+      CleanUp::UIElements(actorPtr);
+
+      actorPtr->KillImpl(RE::PlayerCharacter::GetSingleton(), 10000.0f, true, false);
     });
   }
 }

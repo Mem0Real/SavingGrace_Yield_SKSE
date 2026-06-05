@@ -2,12 +2,14 @@
 
 #include "Systems/YieldSystem.h"
 
+#include "Data/ActorState.h"
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/CleanUpSystem.h"
+// #include "Systems/DelaySystem.h"
 #include "Systems/YieldPackage.h"
+#include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
@@ -18,41 +20,27 @@ namespace SG::Systems::Yield {
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
-    // Phase 1: Get up from the ground
-    state->yieldState = YieldState::GettingUp;
+    state->yieldState = YieldState::Flee;
 
-    auto& flags = actor->GetActorRuntimeData().boolFlags;
-    flags.reset(RE::Actor::BOOL_FLAGS::kNoBleedoutRecovery);
-    flags.reset(RE::Actor::BOOL_FLAGS::kInBleedoutAnimation);
+    auto* player = RE::PlayerCharacter::GetSingleton();
+    actor->InitiateFlee(
+      player,        // a_fleeRef: flee FROM player
+      false,         // a_runOnce: false so they keep fleeing
+      true,          // a_knows: they know about the threat
+      false,         // a_combatMode: not while in combat
+      nullptr,       // a_cell: auto-detect
+      nullptr,       // a_ref: auto-detect
+      5000.0f,        // a_fleeFromDist
+      10000.0f       // a_fleeToDist: flee far away
+    );
 
-    Systems::Cleanup::Animation(actor);
+    // [NEEDS TESTING]
+    // actorPtr->EvaluatePackage(true, true);
 
-    // Phase 2: Wait for bleedout -> standing transition before swapping package to flee
-    Delayed(actor->GetHandle(), YieldData::k_GettingUpDuration, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
-
-      auto* st = Registry::RuntimeCache::FindActorState(actorPtr);
-      if (!st || st->yieldState != YieldState::GettingUp) return;
-
-      st->yieldState = YieldState::Flee;
-
-      // Build & apply the flee pkg
-      auto* player = RE::PlayerCharacter::GetSingleton();
-
-      if (player) YieldPackage::InjectFleePackage(actorPtr, player);
-      else actorPtr->InitiateDoNothingPackage();    // fallback
-
-      actorPtr->EvaluatePackage(true, true);
-
-      // Officially in flee state: Next start the timer for cower
-      Delayed(actorPtr->GetHandle(), YieldData::k_FleeDuration, [](RE::Actor* actor2) {
-        if (!actor2) return;
-
-        auto* st2 = Registry::RuntimeCache::FindActorState(actor2);
-        if (!st2|| st2->yieldState != YieldState::Flee) return;
-
-        EnterCower(actor2);
-      });
-  });
+    // Officially in flee state: Next start the timer for cower
+    auto now = Utils::GameTime::Now();
+    state->stateStartTime = now;
+    state->nextStateTime = now + YieldData::k_minFleeDuration;
+    state->nextUpdateTime = 0.0f;
   }
 }

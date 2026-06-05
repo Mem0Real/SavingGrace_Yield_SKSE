@@ -5,9 +5,9 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/CleanUpSystem.h"
+#include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
   void EnterBleedout(RE::Actor* actor) {
@@ -19,9 +19,6 @@ namespace SG::Systems::Yield {
     if (!state) return;
 
     state->yieldState = YieldState::Bleedout;
-    state->bleedoutHits = 0;
-    state->postYieldHits = 0;
-    state->playerInteracted = false;
 
     actor->NotifyAnimationGraph("BleedoutStart");
 
@@ -34,22 +31,17 @@ namespace SG::Systems::Yield {
 
     // Stop combat instantly
     actor->InitiateDoNothingPackage();
-    Systems::Combat::StopCombat(actor);
+    Combat::StopCombat(actor);
+    CleanUp::UIElements(actor, true);
 
-    // Flush nearby attackers after a moment
-    Delayed(actor->GetHandle(), YieldData::k_FlushCombatDelay, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
-      Systems::Combat::FlushNearbyCombat(actorPtr);
-    });
+    // Register first timer to switch states (bleedout -> getup)
+    auto now = Utils::GameTime::Now();
+    state->stateStartTime = now;
+    state->nextStateTime = now + YieldData::k_bleedoutDuration;
+    state->flushCombatTime = now + YieldData::k_flushCombatDelay;   // For nearby npc hostility suppression
 
-    // EnterFlee after bleedout timer finishes
-    Delayed(actor->GetHandle(), YieldData::k_BleedoutDuration, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
-
-      auto* st = Registry::RuntimeCache::FindActorState(actorPtr);
-      if (!st || st->yieldState != YieldState::Bleedout) return;
-
-      EnterFlee(actorPtr);
-    });
+    /* For targeted scheduler update instead of ticks
+    [not always though, flee & recover need constant update] */
+    state->nextUpdateTime = state->nextStateTime;
   }
 }

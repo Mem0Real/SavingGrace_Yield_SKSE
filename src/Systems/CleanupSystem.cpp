@@ -1,18 +1,21 @@
 #include "pch.h"
 
-#include "Systems/CleanupSystem.h"
+#include "Systems/CleanUpSystem.h"
 
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/InputSystem.h"
 
-namespace SG::Systems::Cleanup {
+namespace SG::Systems::CleanUp {
   void Actor(RE::Actor* actor) {
     if (!actor) return;
 
-    Combat::StopCombat(actor);
-    Registry::RuntimeCache::RemoveActorState(actor);
+    // Combat::StopCombat(actor);
+    // Registry::RuntimeCache::RemoveActorState(actor);
+    // actor->Disable();
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
+    if (state) state->yieldState = YieldState::Finished;
   }
 
    void Animation(RE::Actor* actor) {

@@ -7,7 +7,7 @@
 #include "Hooks/PackageHook.h"
 #include "Registry/RuntimeCache.h"
 #include "Serialization/Serialization.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/SchedulerSystem.h"
 #include "Utils/DebugUtils.h"
 
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
@@ -20,6 +20,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
 
     case SKSE::MessagingInterface::kPostLoadGame:
       // logger::info("Post load game");
+      SG::Systems::Scheduler::Start();
       break;
 
     case SKSE::MessagingInterface::kNewGame:
@@ -37,8 +38,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
 
   SG::Serialization::Register();
   SG::Hooks::Hostility::Install();
-  SG::Hooks::Package::Install();
-  SG::Systems::StartDelayed();
+  // SG::Hooks::Package::Install();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

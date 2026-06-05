@@ -8,12 +8,26 @@ namespace SG::Shared {
 }
 
 namespace SG::YieldData {
-  inline constexpr float k_BleedoutDuration = 10.f / 360.f;
-  inline constexpr float k_GettingUpDuration = 3.5f / 360.f;
-  inline constexpr float k_FleeDuration = 15.f / 360.f;
-  inline constexpr float k_CowerTimeout = 45.f / 360.f;
-  inline constexpr float k_FlushCombatDelay = 3.0f / 360.f;
-  inline constexpr float k_HighFiveDelay = 2.0f / 360.f;
-  inline constexpr float k_TeleportDelay = 3.0f / 360.f;
-  inline constexpr float k_RecoverDuration = 100.0f / 360.f;
+  // Bleedout
+  inline constexpr float k_bleedoutDuration = 10.f / 360.f;
+
+  // GetUp
+  inline constexpr float k_getUpDuration = 3.5f / 360.f;
+
+  // Flee
+  inline constexpr float k_minFleeDuration = 8.f / 360.f;
+  inline constexpr float k_maxFleeDuration = 15.f / 360.f;
+  inline constexpr uint16_t k_safeDistance = 800;
+
+  // Cower
+  inline constexpr float k_cowerDuration = 45.f / 360.f;
+  inline constexpr uint16_t k_abandonDistance = 800;
+
+  // Recover
+  inline constexpr float k_recoverDuration = 100.0f / 360.f;
+  inline constexpr uint16_t k_recoverDistance = 12000;
+
+  // Misc
+  inline constexpr float k_flushCombatDelay = 3.0f / 360.f;
+  inline constexpr float k_highFiveDelay = 2.0f / 360.f;
 }

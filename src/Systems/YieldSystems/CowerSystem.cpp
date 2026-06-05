@@ -6,9 +6,10 @@
 #include "Data/YieldType.h"
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
-#include "Systems/DelaySystem.h"
+#include "Systems/CleanUpSystem.h"
+// #include "Systems/DelaySystem.h"
 #include "Systems/YieldPackage.h"
+#include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
@@ -20,29 +21,16 @@ namespace SG::Systems::Yield {
     if (!state) return;
     state->yieldState = YieldState::Cower;
 
-    actor->InitiateDoNothingPackage();
-
     auto& flags = actor->GetActorRuntimeData().boolFlags;
     flags.set(RE::Actor::BOOL_FLAGS::kMovementBlocked);
 
-    auto* player = RE::PlayerCharacter::GetSingleton();
+    actor->InitiateDoNothingPackage();
+    actor->NotifyAnimationGraph("IdleCowering");
 
-    if (player) YieldPackage::InjectCowerPackage(actor, player);
-    else actor->InitiateDoNothingPackage();    // fallback
-
-    actor->EvaluatePackage(true, true);
-
-    // Two ways to exit from cower. 1) Through Interaction system, 2) Timeout
-    // 2* Abandon timeout: auto-recover if no player interact
-    Delayed(actor->GetHandle(), YieldData::k_CowerTimeout, [](RE::Actor* actorPtr) {
-      if (!actorPtr) return;
-
-      auto* st = Registry::RuntimeCache::FindActorState(actorPtr);
-      if (!st || st->yieldState != YieldState::Cower) return;
-      if (st->playerInteracted) return;
-
-      logger::info("Cower timeout for {} auto-recovering", actorPtr->GetName());
-      EnterRecover(actorPtr);
-    });
+    // Register timer to transition to Recover state
+    auto now = Utils::GameTime::Now();
+    state->stateStartTime = now;
+    state->nextStateTime = now + YieldData::k_cowerDuration;
+    state->nextUpdateTime = state->nextStateTime;
   }
 }

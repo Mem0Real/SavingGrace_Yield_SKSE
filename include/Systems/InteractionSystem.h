@@ -1,16 +1,12 @@
 #pragma once
 
+#include "Data/YieldType.h"
+
 namespace RE {
   class Actor;
 }
 
 namespace SG::Systems::Interaction {
-  enum class Intent {
-    Spare,
-    Confiscate,
-    Execute
-  };
-
   bool CanInteract(RE::Actor* actor);
 
   Intent GetIntent();

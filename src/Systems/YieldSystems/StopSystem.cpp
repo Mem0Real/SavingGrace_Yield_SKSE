@@ -2,7 +2,7 @@
 
 #include "Systems/YieldSystem.h"
 
-#include "Systems/CleanupSystem.h"
+#include "Systems/CleanUpSystem.h"
 
 namespace SG::Systems::Yield {
 }

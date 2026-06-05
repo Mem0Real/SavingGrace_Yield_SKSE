@@ -3,7 +3,7 @@
 #include "Events/DeathEventHandler.h"
 
 #include "Registry/RuntimeCache.h"
-#include "Systems/CleanupSystem.h"
+#include "Systems/CleanUpSystem.h"
 
 namespace SG::Events {
   DeathEventHandler* DeathEventHandler::GetSingleton() {
@@ -30,8 +30,8 @@ namespace SG::Events {
 
     logger::info("{} died. Cleaning yield data.", actor->GetName());
 
-    Systems::Cleanup::UIElements(actor);
-    Systems::Cleanup::Actor(actor); //(Actor*, dead)
+    Systems::CleanUp::UIElements(actor);
+    Systems::CleanUp::Actor(actor);
 
     return RE::BSEventNotifyControl::kContinue;
   }

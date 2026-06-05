@@ -6,10 +6,13 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/CleanupSystem.h"
+#include "Systems/CleanUpSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Events {
+  namespace CleanUp = Systems::CleanUp;
+  namespace Yield = Systems::Yield;
+
   HitEventHandler* HitEventHandler::GetSingleton() {
     static HitEventHandler singleton;
     return std::addressof(singleton);
@@ -44,8 +47,8 @@ namespace SG::Events {
       if (state->postYieldHits >= 3 &&
         state->yieldState != YieldState::LastStand
       ) {
-          Systems::Cleanup::Animation(target);
-          Systems::Yield::EnterLastStand(target);
+          CleanUp::Animation(target);
+          Yield::EnterLastStand(target);
           return RE::BSEventNotifyControl::kContinue;
       }
 
@@ -56,13 +59,13 @@ namespace SG::Events {
 
         case YieldState::Flee:
         case YieldState::Cower:
-        case YieldState::GettingUp:
-          Systems::Yield::EnterFlee(target);
+        case YieldState::GetUp:
+          Yield::EnterFlee(target);
           return RE::BSEventNotifyControl::kContinue;
 
         case YieldState::Recover:
-          Systems::Cleanup::Animation(target);
-          Systems::Yield::EnterLastStand(target);
+          CleanUp::Animation(target);
+          Yield::EnterLastStand(target);
           return RE::BSEventNotifyControl::kContinue;
       }
 
@@ -84,10 +87,10 @@ namespace SG::Events {
         // Initial Entry Point to the FSM game loop (first bleedout state)
         if ((currentHealth / maxHealth) < 0.95f)
 
-          Systems::Yield::EnterBleedout(actor);
-
           // Block default interaction
-          Systems::Cleanup::UIElements(actor, true);    //(RE::Actor* actor, bool blocked)
+          CleanUp::UIElements(actor, true);    //(RE::Actor* actor, bool blocked)
+
+          Yield::EnterBleedout(actor);
       });
 
     return RE::BSEventNotifyControl::kContinue;

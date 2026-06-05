@@ -9,7 +9,7 @@ namespace SG::Utils::YieldUtils {
   bool IsYieldedState(YieldState state) {
     switch (state) {
       case YieldState::Bleedout:
-      case YieldState::GettingUp:
+      case YieldState::GetUp:
       case YieldState::Flee:
       case YieldState::Cower:
       case YieldState::Recover:

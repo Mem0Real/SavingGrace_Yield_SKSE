@@ -5,7 +5,7 @@
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
-#include "Systems/CleanupSystem.h"
+#include "Systems/CleanUpSystem.h"
 
 namespace SG::Systems::Yield {
   void EnterLastStand(RE::Actor* actor) {
@@ -16,10 +16,10 @@ namespace SG::Systems::Yield {
 
     state->yieldState = YieldState::LastStand;
 
-    Systems::Cleanup::Animation(actor);
-    Systems::Cleanup::Flags(actor);
-    Systems::Cleanup::UIElements(actor);
-    Systems::Combat::StartCombat(actor);
+    CleanUp::Animation(actor);
+    CleanUp::Flags(actor);
+    CleanUp::UIElements(actor);
+    Combat::StartCombat(actor);
 
     actor->EvaluatePackage(true, true);
   }
