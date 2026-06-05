@@ -7,8 +7,6 @@
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
-// #include "Systems/DelaySystem.h"
-#include "Systems/YieldPackage.h"
 #include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
@@ -33,9 +31,6 @@ namespace SG::Systems::Yield {
       5000.0f,        // a_fleeFromDist
       10000.0f       // a_fleeToDist: flee far away
     );
-
-    // [NEEDS TESTING]
-    // actorPtr->EvaluatePackage(true, true);
 
     // Officially in flee state: Next start the timer for cower
     auto now = Utils::GameTime::Now();

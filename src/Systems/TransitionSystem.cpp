@@ -28,11 +28,14 @@ namespace SG::Systems::Transition {
     switch(state.yieldState) {
       case YieldState::Bleedout:
         if (!timeout) return;
+
+        logger::info("Get up");
         Yield::GetUp(actor);
         break;
 
       case YieldState::GetUp:
         if (!timeout) return;
+        logger::info("Flee.....");
         Yield::EnterFlee(actor);
         break;
 
@@ -78,10 +81,7 @@ namespace SG::Systems::Transition {
             auto distance = actor->GetPosition().GetDistance(player->GetPosition());
             const bool farEnough = distance >= YieldData::k_recoverDistance;
 
-            if (timeout || farEnough)
-
-              // logger::info("Delete");
-              Yield::Exit(actor);
+            if (timeout || farEnough) Yield::Exit(actor);
           break;
         }
       }

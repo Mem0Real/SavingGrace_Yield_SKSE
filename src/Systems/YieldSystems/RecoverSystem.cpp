@@ -7,8 +7,6 @@
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanUpSystem.h"
-// #include "Systems/DelaySystem.h"
-#include "Systems/YieldPackage.h"
 #include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
@@ -23,14 +21,6 @@ namespace SG::Systems::Yield {
 
     CleanUp::Animation(actor);
     CleanUp::Flags(actor);
-    Combat::StopCombat(actor);
-
-    // 2sec delay to bypass inventory acess on confiscate
-    // Delayed(actor->GetHandle(), 2.f, [](RE::Actor* actorPtr) {
-    // CleanUp::UIElements(actor); // Re-enable activation
-    // });
-
-    // actor->EvaluatePackage(true, true);
 
     /* Recover is different for the two categories
       1. If NPC Guard/Essential/Protected... reset their state and continue what they were doing
