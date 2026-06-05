@@ -2,6 +2,7 @@
 
 #include "Events/InputEventHandler.h"
 
+#include "Registry/RuntimeCache.h"
 #include "Systems/InputSystem.h"
 #include "Systems/InteractionSystem.h"
 #include "Systems/InputSystem.h"
@@ -30,6 +31,13 @@ namespace SG::Events {
 
     // If npc isn't in valid state to be intracted, exit to vanilla
     if (!Systems::Interaction::CanInteract(actor))
+      return RE::BSEventNotifyControl::kContinue;
+
+    auto* state = Registry::RuntimeCache::FindActorState(actor);
+    if (!state ||
+      state->yieldState == YieldState::None ||
+      state->yieldState == YieldState::LastStand
+    )
       return RE::BSEventNotifyControl::kContinue;
 
     for (auto* event = *a_event; event; event = event->next) {

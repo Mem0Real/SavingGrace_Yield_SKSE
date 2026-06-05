@@ -34,6 +34,8 @@ namespace SG::Systems::Yield {
     Combat::StopCombat(actor);
     CleanUp::UIElements(actor, true);
 
+    actor->EvaluatePackage(true, true);
+
     // Register first timer to switch states (bleedout -> getup)
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;

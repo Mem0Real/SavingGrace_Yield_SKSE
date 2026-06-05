@@ -8,7 +8,9 @@
 #include "Data/ActorState.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
+#include "Systems/CombatSystem.h"
 #include "Systems/TransitionSystem.h"
+#include "Systems/YieldSystem.h"
 #include "Utils/GameTime.h"
 
 namespace SG::Systems::Scheduler {

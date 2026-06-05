@@ -53,16 +53,23 @@ namespace SG::Systems::Outcome {
         nullptr,
         player
       );
-
-      RE::SendHUDMessage::ShowInventoryChangeMessage(
-        entry.item,
-        entry.count,
-        true,
-        true
-      );
     }
 
-    Yield::EnterRecover(actor);
+    SKSE::GetTaskInterface()->AddTask([handle = actor->GetHandle(), itemsToRemove]() {
+      auto actorPtr = handle.get().get();
+
+      Yield::EnterRecover(actorPtr);
+      CleanUp::UIElements(actorPtr);
+
+      for (const auto& entry: itemsToRemove) {
+        RE::SendHUDMessage::ShowInventoryChangeMessage(
+          entry.item,
+          entry.count,
+          true,
+          true
+        );
+      }
+    });
   }
 
   void Execute(RE::Actor* actor) {

@@ -24,8 +24,8 @@ namespace SG::YieldData {
   inline constexpr uint16_t k_abandonDistance = 800;
 
   // Recover
-  inline constexpr float k_recoverDuration = 20.0f / 360.f;
-  inline constexpr uint16_t k_recoverDistance = 2000;
+  inline constexpr float k_recoverDuration = 100.0f / 360.f;
+  inline constexpr uint16_t k_recoverDistance = 12000;
 
   // Misc
   inline constexpr float k_flushCombatDelay = 3.0f / 360.f;
