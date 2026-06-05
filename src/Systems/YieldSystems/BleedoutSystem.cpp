@@ -44,6 +44,6 @@ namespace SG::Systems::Yield {
 
     /* For targeted scheduler update instead of ticks
     [not always though, flee & recover need constant update] */
-    state->nextUpdateTime = state->nextStateTime;
+    state->nextUpdateTime = state->flushCombatTime;
   }
 }

@@ -2,6 +2,7 @@
 
 #include "Utils/YieldUtils.h"
 
+#include "Data/ActorState.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 
@@ -27,5 +28,9 @@ namespace SG::Utils::YieldUtils {
 
   bool IsYieldedGuard(RE::Actor* actor) {
     return IsYielded(actor) && actor->IsGuard();
+  }
+
+  void SleepUntil(ActorState& state, float gameTime) {
+      state.nextUpdateTime = gameTime;
   }
 }

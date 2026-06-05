@@ -1,9 +1,11 @@
 #pragma once
 
-#include "Data/ActorState.h"
-
 namespace RE {
   class Actor;
+}
+
+namespace SG {
+  struct ActorState;
 }
 
 namespace SG::Systems::Transition {
