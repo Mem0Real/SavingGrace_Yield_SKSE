@@ -15,35 +15,33 @@ namespace SG::Systems::Yield {
 }
 
 namespace SG::Systems::Transition {
-
-  void Update(RE::Actor* actor, ActorState& state)
-  {
+  void Update(RE::Actor* actor, ActorState& state) {
     const float now = Utils::GameTime::Now();
 
     switch (state.yieldState) {
 
-    case YieldState::Bleedout:
-      Yield::UpdateBleedout(actor, state, now);
-      break;
+      case YieldState::Bleedout:
+        Yield::UpdateBleedout(actor, state, now);
+        break;
 
-    case YieldState::GetUp:
-      Yield::UpdateGetUp(actor, state, now);
-      break;
+      case YieldState::GetUp:
+        Yield::UpdateGetUp(actor, state, now);
+        break;
 
-    case YieldState::Flee:
-      Yield::UpdateFlee(actor, state, now);
-      break;
+      case YieldState::Flee:
+        Yield::UpdateFlee(actor, state, now);
+        break;
 
-    case YieldState::Cower:
-      Yield::UpdateCower(actor, state, now);
-      break;
+      case YieldState::Cower:
+        Yield::UpdateCower(actor, state, now);
+        break;
 
-    case YieldState::Recover:
-      Yield::UpdateRecover(actor, state, now);
-      break;
+      case YieldState::Recover:
+        Yield::UpdateRecover(actor, state, now);
+        break;
 
-    default:
-      break;
+      default:
+        break;
     }
   }
 }

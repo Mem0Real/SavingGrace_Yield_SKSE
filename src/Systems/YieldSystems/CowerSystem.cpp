@@ -17,6 +17,7 @@ namespace SG::Systems::Yield {
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
+
     state->yieldState = YieldState::Cower;
 
     auto& flags = actor->GetActorRuntimeData().boolFlags;
