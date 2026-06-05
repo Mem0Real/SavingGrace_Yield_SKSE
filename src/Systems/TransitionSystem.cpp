@@ -28,14 +28,11 @@ namespace SG::Systems::Transition {
     switch(state.yieldState) {
       case YieldState::Bleedout:
         if (!timeout) return;
-
-        logger::info("Get up");
         Yield::GetUp(actor);
         break;
 
       case YieldState::GetUp:
         if (!timeout) return;
-        logger::info("Flee.....");
         Yield::EnterFlee(actor);
         break;
 

@@ -34,8 +34,10 @@ namespace SG::Systems::Scheduler {
           }
       });
 
-      for (auto* actor : removeList)
+      for (auto* actor : removeList){
         Registry::RuntimeCache::RemoveActorState(actor);
+        logger::info("Removed {} from registry.", actor->GetName());
+      }
     }
 
     void Tick(std::stop_token stopToken) {
