@@ -30,6 +30,8 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
 SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SKSE::Init(skse);
 
+  SKSE::AllocTrampoline(32);
+
   SG::Serialization::Register();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);

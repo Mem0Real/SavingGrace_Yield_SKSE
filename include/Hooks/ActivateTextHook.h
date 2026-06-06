@@ -3,11 +3,16 @@
 namespace SG::Hooks {
   class ActivateText {
   public:
-    static constexpr std::size_t idx = 0x4C;
+    static constexpr std::size_t idx = 0x4C;  // ID
 
-    static bool Thunk(RE::TESBoundObject* a_this, RE::TESObjectREFR* a_target, RE::BSString& a_dest);
-    static void Install();
+    static bool __fastcall Thunk(
+      RE::TESBoundObject* a_this,
+      RE::TESObjectREFR* a_target,
+      RE::BSString& a_dest
+    );
 
     static inline REL::Relocation <decltype(Thunk)> func;
+
+    static void Install();
   };
 }

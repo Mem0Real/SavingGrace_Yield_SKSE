@@ -41,7 +41,5 @@ namespace SG::Systems::CleanUp {
 
     auto* player = RE::PlayerCharacter::GetSingleton();
     if (player) player->UpdateCrosshairs();
-
-    Input::executeHeld = false;
   }
 }

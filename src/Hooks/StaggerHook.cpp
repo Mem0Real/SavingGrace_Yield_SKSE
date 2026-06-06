@@ -5,7 +5,7 @@
 #include "Utils/YieldUtils.h"
 
 namespace SG::Hooks{
-  void Stagger::ProcessHitEvent::thunk(
+  void Stagger::Thunk(
     RE::Actor* target,
     RE::HitData* hitData
   ) {
@@ -22,7 +22,7 @@ namespace SG::Hooks{
   }
 
   void Stagger::Install() {
-    stl::write_thunk_call<ProcessHitEvent>(
+    stl::write_thunk_call<Stagger>(
       REL::RelocationID(37673, 38627).address() +
       REL::Relocate(0x3C0, 0x4A8)
     );

@@ -5,7 +5,6 @@
 #include "Registry/RuntimeCache.h"
 #include "Systems/InputSystem.h"
 #include "Systems/InteractionSystem.h"
-#include "Systems/InputSystem.h"
 
 namespace SG::Events {
 
@@ -21,24 +20,22 @@ namespace SG::Events {
     if (!a_event)
       return RE::BSEventNotifyControl::kContinue;
 
+    // Resolve crosshair target
     auto* crosshair = RE::CrosshairPickData::GetSingleton();
-    if (!crosshair)
-      return RE::BSEventNotifyControl::kContinue;
+    RE::Actor* actor = nullptr;
+    bool validTarget = false;
 
-    auto ref = crosshair->target[0].get();
-    auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
-    if (!actor) return RE::BSEventNotifyControl::kContinue;
+    if (crosshair){
+      auto ref = crosshair->target[0].get();
+      actor = ref ? ref->As<RE::Actor>() : nullptr;
 
-    // If npc isn't in valid state to be intracted, exit to vanilla
-    if (!Systems::Interaction::CanInteract(actor))
-      return RE::BSEventNotifyControl::kContinue;
-
-    auto* state = Registry::RuntimeCache::FindActorState(actor);
-    if (!state ||
-      state->yieldState == YieldState::None ||
-      state->yieldState == YieldState::LastStand
-    )
-      return RE::BSEventNotifyControl::kContinue;
+      if (actor && Systems::Interaction::CanInteract(actor)) {
+        auto* state = Registry::RuntimeCache::FindActorState(actor);
+        validTarget = state &&
+          state->yieldState != YieldState::None &&
+          state->yieldState != YieldState::LastStand;
+      }
+    }
 
     for (auto* event = *a_event; event; event = event->next) {
       auto* button = event->AsButtonEvent();
@@ -48,29 +45,23 @@ namespace SG::Events {
 
       // Shift
       if (key == 42 || key == 54) {
-        bool pressed = button->IsPressed();
-
-        if (Systems::Input::executeHeld != pressed) {
-          Systems::Input::executeHeld = pressed;
-        }
-
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (player) player->UpdateCrosshairs();
+        Systems::Input::ProcessModifierEvent(button);
+        continue;
       }
 
-      // Activate
-      if (key == 18 && button->IsDown()) {
+      // Activate (E)
+      if (validTarget && key == 18 && button->IsDown()) {
         auto ui = RE::UI::GetSingleton();
 
-        // Disable activation key if menu open
+        // Disable process activation while menu is open
         if (ui) {
-          bool isPaused = ui->GameIsPaused();
-          bool isMenuOpen =
+          const bool blocked =
+            ui->GameIsPaused() ||
             ui->IsApplicationMenuOpen() ||
             ui->IsItemMenuOpen() ||
             ui->IsModalMenuOpen();
 
-          if (isPaused || isMenuOpen)
+          if (blocked)
             return RE::BSEventNotifyControl::kContinue;
         }
 
@@ -80,7 +71,7 @@ namespace SG::Events {
         if(player) player->UpdateCrosshairs();
       }
     }
-    return RE::BSEventNotifyControl::kStop;
-    // return RE::BSEventNotifyControl::kContinue;
+
+    return RE::BSEventNotifyControl::kContinue;
   }
 }

@@ -1,5 +1,9 @@
 #pragma once
 
+namespace RE {
+  class ButtonEvent;
+}
+
 namespace SG::Systems::Input {
   enum class Modifier {
     None,
@@ -7,7 +11,9 @@ namespace SG::Systems::Input {
     Confiscate
   };
 
-  inline bool executeHeld = false;
+  void ProcessModifierEvent(RE::ButtonEvent* button);
+
+  void ResetModifierState();
 
   Modifier GetModifier();
 }

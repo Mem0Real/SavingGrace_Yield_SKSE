@@ -8,7 +8,6 @@
 #include "Utils/YieldUtils.h"
 
 namespace SG::Hooks {
-  using namespace Utils::YieldUtils;
 
   bool __fastcall Hostility::Hook_Hostility(
     RE::Actor* a_this,
@@ -19,11 +18,8 @@ namespace SG::Hooks {
     if (!a_this || !a_target)
       return g_original(a_this, a_target, a_relationship, a_flag);
 
-    auto* thisState = Registry::RuntimeCache::FindActorState(a_this);
-    auto* targetState = Registry::RuntimeCache::FindActorState(a_target);
-
-    bool thisYielded = thisState && IsYieldedState(thisState->yieldState);
-    bool targetYielded = targetState && IsYieldedState(targetState->yieldState);
+    bool thisYielded = Utils::YieldUtils::IsYielded(a_this);
+    bool targetYielded = Utils::YieldUtils::IsYielded(a_target);
 
     // Both yielded
     if (thisYielded && targetYielded)
