@@ -1,8 +1,7 @@
 #include "pch.h"
 
 #include "Core/Events.h"
-#include "Hooks/ActivateTextHook.h"
-#include "Hooks/HostilityHook.h"
+#include "Core/Hooks.h"
 #include "Registry/RuntimeCache.h"
 #include "Serialization/Serialization.h"
 #include "Systems/SchedulerSystem.h"
@@ -12,7 +11,7 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
       SG::Core::Events::Register(); // Entry Point
-      SG::Hooks::ActivateText::Install();
+      SG::Core::Hooks::Register();
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:
@@ -30,10 +29,8 @@ void MessageRouter(SKSE::MessagingInterface::Message* message) {
 
 SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse) {
   SKSE::Init(skse);
-  // SKSE::AllocTrampoline(64);
 
   SG::Serialization::Register();
-  SG::Hooks::Hostility::Install();
 
   SKSE::GetMessagingInterface()->RegisterListener(MessageRouter);
   return true;

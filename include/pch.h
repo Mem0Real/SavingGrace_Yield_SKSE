@@ -36,4 +36,12 @@ namespace stl {
     REL::Relocation<std::uintptr_t> vtbl{ T::VTABLE[0] };
     F::func = vtbl.write_vfunc(F::idx, F::Thunk);
   }
+
+  template <class T>
+  void write_thunk_call(std::uintptr_t a_address) {
+    SKSE::AllocTrampoline(14);;
+
+    auto& trampoline = SKSE::GetTrampoline();
+    T::func = trampoline.write_call<5>(a_address, T::thunk);
+  }
 }
