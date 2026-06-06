@@ -1,16 +1,14 @@
 #include "pch.h"
 
-#include "Hooks/YieldHitHook.h"
+#include "Hooks/StaggerHook.h"
 
 #include "Utils/YieldUtils.h"
 
 namespace SG::Hooks{
-  void YieldHit::ProcessHitEvent::thunk(
+  void Stagger::ProcessHitEvent::thunk(
     RE::Actor* target,
     RE::HitData* hitData
   ) {
-    logger::info("YieldHit hook fired");
-
     if (!target || !hitData)
       return func(target, hitData);
 
@@ -23,15 +21,10 @@ namespace SG::Hooks{
     func(target, hitData);
   }
 
-  void YieldHit::Install() {
-    auto addr =
+  void Stagger::Install() {
+    stl::write_thunk_call<ProcessHitEvent>(
       REL::RelocationID(37673, 38627).address() +
-      REL::Relocate(0x3C0, 0x4A8);
-
-    logger::info("Hook addr {:X}", addr);
-
-    stl::write_thunk_call<ProcessHitEvent>(addr);
-
-    logger::info("YieldHit hook installed");
+      REL::Relocate(0x3C0, 0x4A8)
+    );
   }
 }

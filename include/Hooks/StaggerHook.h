@@ -5,7 +5,7 @@ namespace RE {
 }
 
 namespace SG::Hooks {
-  class YieldHit {
+  class Stagger {
     public:
       static void Install();
 
