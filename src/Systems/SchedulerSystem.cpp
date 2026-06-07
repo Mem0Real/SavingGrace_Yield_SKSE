@@ -27,8 +27,7 @@ namespace SG::Systems::Scheduler {
           if (!actor) return;
 
           // Sleeping actor
-          if (state.nextUpdateTime > 0.0f &&
-              now < state.nextUpdateTime)
+          if (state.nextUpdateTime > 0.0f && now < state.nextUpdateTime)
             return;
 
           Transition::Update(actor, state);

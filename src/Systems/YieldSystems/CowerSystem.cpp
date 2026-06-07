@@ -29,7 +29,8 @@ namespace SG::Systems::Yield {
     // Register timer to transition to Recover state
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_cowerDuration;
+    state->nextStateTime = now + YieldData::k_cowerDelay;
+
     state->nextUpdateTime = state->nextStateTime;
   }
 }

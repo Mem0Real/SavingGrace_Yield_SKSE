@@ -39,11 +39,8 @@ namespace SG::Systems::Yield {
     // Register first timer to switch states (bleedout -> getup)
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_bleedoutDuration;
-    state->flushCombatTime = now + YieldData::k_flushCombatDelay;   // For nearby npc hostility suppression
+    state->nextStateTime = now + YieldData::k_flushCombatDelay;
 
-    /* For targeted scheduler update instead of ticks
-    [not always though, flee & recover need constant update] */
-    state->nextUpdateTime = state->flushCombatTime;
+    state->nextUpdateTime = state->nextStateTime;
   }
 }

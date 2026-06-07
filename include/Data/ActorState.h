@@ -10,7 +10,6 @@ namespace SG {
 
     float stateStartTime { 0.0f };
     float nextStateTime { 0.0f };
-    float flushCombatTime { 0.0f };
 
     float nextUpdateTime { 0.0f };
 
@@ -19,6 +18,7 @@ namespace SG {
 
     bool playerInteracted { false };
     bool combatFlushed { false };
+    bool cowerStarted { false };
 
     RecoverPhase recoverPhase;
   };

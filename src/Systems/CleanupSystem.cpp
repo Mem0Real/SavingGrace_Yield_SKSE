@@ -22,6 +22,7 @@ namespace SG::Systems::CleanUp {
     if (!actor) return;
 
     actor->NotifyAnimationGraph("BleedoutStop");
+    // actor->NotifyAnimationGraph("IdleCowering");
     actor->NotifyAnimationGraph("IdleDefaultActorState");
   }
 
