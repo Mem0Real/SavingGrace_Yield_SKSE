@@ -14,6 +14,8 @@ namespace SG::Systems::CleanUp {
     // Combat::StopCombat(actor);
     // Registry::RuntimeCache::RemoveActorState(actor);
     // actor->Disable();
+    actor->SetActivationBlocked(false);
+
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (state) state->yieldState = YieldState::Finished;
   }

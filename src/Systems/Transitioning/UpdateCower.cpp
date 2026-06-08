@@ -7,6 +7,7 @@
 
 namespace SG::Systems::Yield {
   void UpdateCower(RE::Actor* actor, ActorState& state, float now) {
+    if (!actor) return;
 
     // Timer for initial delay before cower
     if (now < state.nextStateTime) return;
@@ -21,7 +22,6 @@ namespace SG::Systems::Yield {
       state.nextUpdateTime = state.nextStateTime;
       return;
     }
-
 
     EnterRecover(actor);
   }

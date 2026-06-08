@@ -8,8 +8,9 @@
 #include "Systems/CombatSystem.h"
 
 namespace SG::Systems::Yield {
-  void UpdateBleedout(RE::Actor* actor, ActorState& state, float now)
-  {
+  void UpdateBleedout(RE::Actor* actor, ActorState& state, float now) {
+    // if (!actor) return;
+
     if (!state.combatFlushed && now >= state.nextStateTime) {
       Combat::FlushNearbyCombat(actor);
 

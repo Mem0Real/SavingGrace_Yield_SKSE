@@ -32,6 +32,8 @@ namespace SG::Systems::Yield {
       // CleanUp::Actor(actor);
       logger::info("{} recovered to normal life.", actor->GetName());
 
+      actor->SetActivationBlocked(false);
+
       state->yieldState = YieldState::Finished;    // Remove from yield system
       return;
     }

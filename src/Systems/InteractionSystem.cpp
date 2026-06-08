@@ -67,6 +67,8 @@ namespace SG::Systems::Interaction {
 
     state->playerInteracted = true;
 
-    CleanUp::UIElements(actor);
+    // CleanUp::UIElements(actor);
+    auto* player = RE::PlayerCharacter::GetSingleton();
+    if (player) player->UpdateCrosshairs();
   }
 }
