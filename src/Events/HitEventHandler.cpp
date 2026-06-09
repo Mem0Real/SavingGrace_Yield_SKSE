@@ -25,6 +25,10 @@ namespace SG::Events {
   ) {
     if (!event) return RE::BSEventNotifyControl::kContinue;
 
+    auto& cfgGlobal = SG::Config::Settings::Get();
+    if (!cfgGlobal.modEnabled)
+      return RE::BSEventNotifyControl::kContinue;
+
     auto* aggressor =  event->cause ? event->cause->As<RE::Actor>() : nullptr;
     if (!aggressor) return RE::BSEventNotifyControl::kContinue;
 
@@ -40,17 +44,22 @@ namespace SG::Events {
     auto* state = Registry::RuntimeCache::FindActorState(target);
 
     // Already in the yield system
-    if (state &&
-      state->yieldState != YieldState::None) {
+    if (state && state->yieldState != YieldState::None) {
 
       state->postYieldHits++;
 
       if (state->postYieldHits >= SG::Config::Settings::Get().maxPostYieldHitsBeforeLastStand &&
         state->yieldState != YieldState::LastStand
       ) {
+        if (SG::Config::Settings::Get().enableLastStand) {
           CleanUp::Animation(target);
           Yield::EnterLastStand(target);
-          return RE::BSEventNotifyControl::kContinue;
+        }
+        // else {
+          // CleanUp::Actor(target);
+          // Registry::RuntimeCache::RemoveActorState(target);
+        // }
+        return RE::BSEventNotifyControl::kContinue;
       }
 
       switch (state->yieldState) {
@@ -86,12 +95,12 @@ namespace SG::Events {
         if (maxHealth <= 0.f) return;
 
         // Initial Entry Point to the FSM game loop (first bleedout state)
-        if ((currentHealth / maxHealth) < SG::Config::Settings::Get().GetYieldHealthThreshold())
-
+        auto cfg = SG::Config::Settings::Get().GetYieldChanceConfig();
+        if ((currentHealth / maxHealth) < cfg.healthThreshold) {
           // Block default interaction
-          CleanUp::UIElements(actor, true);    //(RE::Actor* actor, bool blocked)
-
+          CleanUp::UIElements(actor, true);
           Yield::EnterBleedout(actor);
+        }
       });
 
     return RE::BSEventNotifyControl::kContinue;

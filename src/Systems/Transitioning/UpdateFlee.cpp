@@ -12,12 +12,12 @@ namespace SG::Systems::Yield {
 
     const float distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-    const bool farEnough = distance >= SG::Config::Settings::Get().GetSafeDistance();
+    const bool farEnough = distance >= Config::Settings::Get().GetSafeDistance();
 
     const bool minElapsed = now >= state.nextStateTime;
 
     const bool maxElapsed =
-      now >= (state.stateStartTime + SG::Config::Settings::Get().maxFleeDuration);
+      now >= (state.stateStartTime + Config::Settings::Get().maxFleeDuration);
 
     if ((farEnough && minElapsed) || maxElapsed)
       EnterCower(actor);

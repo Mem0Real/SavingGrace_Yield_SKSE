@@ -11,7 +11,7 @@
 
 namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
-    if (!actor) return;
+    // if (!actor) return;
 
     logger::info("Entered Cower State.");
 

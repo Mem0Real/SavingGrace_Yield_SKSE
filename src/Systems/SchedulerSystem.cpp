@@ -26,19 +26,20 @@ namespace SG::Systems::Scheduler {
         [&](RE::Actor* actor, ActorState& state) {
           if (!actor) return;
 
-          switch (state.yieldState) {
-            case YieldState::Bleedout:
-            case YieldState::GetUp:
-            case YieldState::Cower:
-              actor->InitiateDoNothingPackage();
-              break;
+          // switch (state.yieldState) {
+          //   case YieldState::Bleedout:
+          //   case YieldState::GetUp:
+          //   case YieldState::Cower:
+          //     actor->InitiateDoNothingPackage();
+          //     break;
 
-            default:
-            break;
-          }
+          //   default:
+          //   break;
+          // }
+
           // Sleeping actor[WAS COMMENTED BEFORE]
-          // if (state.nextUpdateTime > 0.0f && now < state.nextUpdateTime)
-          //   return;
+          if (state.nextUpdateTime > 0.0f && now < state.nextUpdateTime)
+            return;
 
           Transition::Update(actor, state);
 

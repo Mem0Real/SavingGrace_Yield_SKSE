@@ -17,15 +17,15 @@ namespace SG::Systems::Combat {
     actor->StopCombat();
     actor->StopAlarmOnActor();
 
-    auto* combatCtrl = actor->GetActorRuntimeData().combatController;
-    if (combatCtrl) {
-        combatCtrl->stoppedCombat = true;
-        combatCtrl->ignoringCombat = true;
-    }
+    // auto* combatCtrl = actor->GetActorRuntimeData().combatController;
+    // if (combatCtrl) {
+    //     combatCtrl->stoppedCombat = true;
+    //     combatCtrl->ignoringCombat = true;
+    // }
 
-    if (auto* processLists = RE::ProcessLists::GetSingleton()) {
-      processLists->StopCombatAndAlarmOnActor(actor, true);
-    }
+    // if (auto* processLists = RE::ProcessLists::GetSingleton()) {
+    //   processLists->StopCombatAndAlarmOnActor(actor, true);
+    // }
   }
 
   void FlushNearbyCombat(RE::Actor* target) {
@@ -85,7 +85,7 @@ namespace SG::Systems::Combat {
       processLists->StopCombatAndAlarmOnActor(actor, true);
 
       actor->InitiateDoNothingPackage();
-      actor->EvaluatePackage(true, true);
+      actor->EvaluatePackage(true, true); // Could be problematic...
     }
   }
 }

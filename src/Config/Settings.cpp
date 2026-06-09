@@ -3,24 +3,27 @@
 
 namespace SG::Config {
   float Settings::GetYieldHealthThreshold() const {
+    return GetYieldChanceConfig().healthThreshold;
+  }
+
+  YieldChanceConfig Settings::GetYieldChanceConfig() const {
     switch (yieldChancePreset) {
       case YieldChancePreset::Cowardly:
-        return 0.70f;
+        return { 0.70f, 0.5f, 0, 0.3f };
 
       case YieldChancePreset::Balanced:
-        return 0.95f;
+        return { 0.95f, 1.0f, 1, 0.5f };
 
       case YieldChancePreset::Strict:
-        return 0.30f;
+        return { 0.30f, 2.0f, 3, 0.8f };
 
       case YieldChancePreset::Realistic:
-        return 0.85f;
+        return { 0.85f, 1.0f, 1, 0.4f };
 
       case YieldChancePreset::Custom:
-        return advYieldHealthThreshold;
-
+        return { advYieldHealthThreshold, advYieldLevelRatio, advYieldAlliesCount, advYieldLuckFactor };
     }
-    return advYieldHealthThreshold;
+    return { advYieldHealthThreshold, advYieldLevelRatio, advYieldAlliesCount, advYieldLuckFactor };
   }
 
   float Settings::GetSafeDistance() const {

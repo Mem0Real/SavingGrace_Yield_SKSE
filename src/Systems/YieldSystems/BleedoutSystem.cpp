@@ -29,16 +29,16 @@ namespace SG::Systems::Yield {
     flags.set(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
     flags.set(RE::Actor::BOOL_FLAGS::kCastingDisabled);
 
-    actor->EvaluatePackage(true, true);
-
     // Stop combat instantly
     actor->InitiateDoNothingPackage();
     Combat::StopCombat(actor);
 
     // [TODO] Not working => Make summoned actors non-hostile when their master yields
-    Combat::PacifyOwnedMinions(actor);
+    // Combat::PacifyOwnedMinions(actor);
 
     CleanUp::UIElements(actor, true);
+
+    actor->EvaluatePackage(true, true);
 
     // Register first timer to switch states (bleedout -> getup)
     auto now = Utils::GameTime::Now();

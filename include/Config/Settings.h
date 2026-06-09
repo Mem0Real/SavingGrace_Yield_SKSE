@@ -13,6 +13,14 @@ namespace RE {
 
 namespace SG::Config {
 
+  /// Holds all factors that determine whether an NPC should yield on a hit.
+  struct YieldChanceConfig {
+    float healthThreshold{ 0.95f };   // currentHP / maxHP must drop below this
+    float levelRatio{ 1.0f };         // targetLevel / aggressorLevel must be <= this (future)
+    int32_t allyCount{ 0 };           // nearby allies count required (future)
+    float luckFactor{ 0.5f };         // 0.0–1.0 random threshold (future)
+  };
+
   struct Settings {
 
     // Basic Layer - Simple Options
@@ -54,6 +62,9 @@ namespace SG::Config {
 
     // Yield Chance (Advanced)
     float advYieldHealthThreshold{ 0.95f };
+    float advYieldLevelRatio{ 1.0f };
+    int32_t advYieldAlliesCount{ 0 };
+    float advYieldLuckFactor{ 0.5f };
     int32_t yieldMinHitsBeforeBleedout{ 1 };
 
     // Post-Yield
@@ -71,6 +82,8 @@ namespace SG::Config {
     bool excludeAnimals{ true };
 
     // Convenience Accessors
+    YieldChanceConfig GetYieldChanceConfig() const;
+
     float GetYieldHealthThreshold() const;
     float GetSafeDistance() const;
     float GetCowerDuration() const;

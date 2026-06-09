@@ -104,6 +104,12 @@ namespace SG::Config::IniParser {
     // ---- Yield Chance ----
     s.advYieldHealthThreshold = static_cast<float>(
       ini.GetDoubleValue(S_YIELDCHANCE, "HealthThreshold", s.advYieldHealthThreshold));
+    s.advYieldLevelRatio = static_cast<float>(
+      ini.GetDoubleValue(S_YIELDCHANCE, "LevelRatio", s.advYieldLevelRatio));
+    s.advYieldAlliesCount = static_cast<int32_t>(
+      ini.GetLongValue(S_YIELDCHANCE, "AlliesCount", s.advYieldAlliesCount));
+    s.advYieldLuckFactor = static_cast<float>(
+      ini.GetDoubleValue(S_YIELDCHANCE, "LuckFactor", s.advYieldLuckFactor));
     s.yieldMinHitsBeforeBleedout = static_cast<int32_t>(
       ini.GetLongValue(S_YIELDCHANCE, "MinHitsBeforeBleedout", s.yieldMinHitsBeforeBleedout));
 
@@ -211,6 +217,12 @@ namespace SG::Config::IniParser {
     // ---- Yield Chance ----
     ini.SetDoubleValue(S_YIELDCHANCE, "HealthThreshold",
       s.advYieldHealthThreshold, nullptr, "%.4f");
+    ini.SetDoubleValue(S_YIELDCHANCE, "LevelRatio",
+      s.advYieldLevelRatio, nullptr, "%.2f");
+    ini.SetLongValue(S_YIELDCHANCE, "AlliesCount",
+      s.advYieldAlliesCount);
+    ini.SetDoubleValue(S_YIELDCHANCE, "LuckFactor",
+      s.advYieldLuckFactor, nullptr, "%.4f");
     ini.SetLongValue(S_YIELDCHANCE, "MinHitsBeforeBleedout",
       s.yieldMinHitsBeforeBleedout);
 

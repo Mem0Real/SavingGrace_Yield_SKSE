@@ -12,7 +12,7 @@
 
 namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
-    if (!actor) return;
+    // if (!actor) return;
 
     auto& cfg = SG::Config::Settings::Get();
 
@@ -22,7 +22,6 @@ namespace SG::Systems::Yield {
     if (!state) return;
 
     state->yieldState = YieldState::Flee;
-
 
     auto* player = RE::PlayerCharacter::GetSingleton();
     actor->InitiateFlee(
@@ -36,14 +35,16 @@ namespace SG::Systems::Yield {
       cfg.GetFleeDistances().second  // a_fleeToDist: flee far away
     );
 
+    logger::info("{} fleeFrom: {}, fleeDist: {}", actor->GetName(), cfg.GetFleeDistances().first, cfg.GetFleeDistances().second);
+
     // [RISKY]
-    actor->EvaluatePackage(true, true);
+    // actor->EvaluatePackage(true, true);
 
-    Combat::StopCombat(actor);
-    auto* processLists = RE::ProcessLists::GetSingleton();
+    // Combat::StopCombat(actor);
+    // auto* processLists = RE::ProcessLists::GetSingleton();
 
-    if (processLists)
-      processLists->StopCombatAndAlarmOnActor(actor, true);
+    // if (processLists)
+    //   processLists->StopCombatAndAlarmOnActor(actor, true);
 
     // Officially in flee state: Next start the timer for cower
     auto now = Utils::GameTime::Now();
