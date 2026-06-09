@@ -9,7 +9,12 @@
 
 namespace SG::Systems::Yield {
   void UpdateBleedout(RE::Actor* actor, ActorState& state, float now) {
-    // if (!actor) return;
+    if (!actor) return;
+    logger::info(
+        "Owner combat={} controller={}",
+        actor->IsInCombat(),
+        actor->GetActorRuntimeData().combatController != nullptr
+    );
 
     if (!state.combatFlushed && now >= state.nextStateTime) {
       Combat::FlushNearbyCombat(actor);

@@ -7,18 +7,20 @@
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
+#include "Systems/CombatSystem.h"
 #include "Utils/GameTime.h"
 
 namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
     if (!actor) return;
 
-    logger::info("Entered Flee State.");
+    // logger::info("Entered Flee State.");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
 
     state->yieldState = YieldState::Flee;
+
 
     auto* player = RE::PlayerCharacter::GetSingleton();
     actor->InitiateFlee(
@@ -31,6 +33,15 @@ namespace SG::Systems::Yield {
       5000.0f,        // a_fleeFromDist
       10000.0f       // a_fleeToDist: flee far away
     );
+
+    // [RISKY]
+    actor->EvaluatePackage(true, true);
+
+    Combat::StopCombat(actor);
+    auto* processLists = RE::ProcessLists::GetSingleton();
+
+    if (processLists)
+      processLists->StopCombatAndAlarmOnActor(actor, true);
 
     // Officially in flee state: Next start the timer for cower
     auto now = Utils::GameTime::Now();

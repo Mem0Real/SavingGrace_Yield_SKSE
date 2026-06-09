@@ -2,7 +2,6 @@
 
 #include "Systems/YieldSystem.h"
 
-#include "Data/SharedData.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
@@ -15,9 +14,7 @@ namespace SG::Systems::Yield {
     CleanUp::Flags(actor);
     CleanUp::UIElements(actor);
 
-    // Here's where I should append the npc to the removable point[TODO]
-
-    // For generic npcs
+    logger::info("Exit System");
     actor->Disable();
   }
 }

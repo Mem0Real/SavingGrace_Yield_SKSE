@@ -6,6 +6,8 @@
 #include "Data/SharedData.h"
 #include "Data/YieldType.h"
 
+#include "Systems/YieldSystem.h"
+
 namespace SG::Systems::Yield {
   void UpdateRecover(RE::Actor* actor, ActorState& state, float now) {
     auto* player = RE::PlayerCharacter::GetSingleton();
@@ -19,6 +21,15 @@ namespace SG::Systems::Yield {
 
     if (!farEnough && !timeout) return;
 
-    state.yieldState = YieldState::Finished;
+    // If player is close to npc(restart recovery flee)
+    if (timeout && !farEnough) {
+      state.stateStartTime = now;
+      state.nextStateTime = now + YieldData::k_recoverDuration / 2;
+      state.nextUpdateTime = state.nextStateTime;
+
+      return;
+    }
+
+    Exit(actor);
   }
 }

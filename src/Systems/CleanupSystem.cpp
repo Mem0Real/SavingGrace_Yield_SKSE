@@ -14,6 +14,7 @@ namespace SG::Systems::CleanUp {
     // Combat::StopCombat(actor);
     // Registry::RuntimeCache::RemoveActorState(actor);
     // actor->Disable();
+
     actor->SetActivationBlocked(false);
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
@@ -24,7 +25,6 @@ namespace SG::Systems::CleanUp {
     if (!actor) return;
 
     actor->NotifyAnimationGraph("BleedoutStop");
-    // actor->NotifyAnimationGraph("IdleCowering");
     actor->NotifyAnimationGraph("IdleDefaultActorState");
   }
 

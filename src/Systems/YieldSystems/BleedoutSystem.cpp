@@ -13,7 +13,7 @@ namespace SG::Systems::Yield {
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
-    logger::info("Entered Bleedout State.");
+    // logger::info("Entered Bleedout State.");
 
     auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
     if (!state) return;
@@ -29,12 +29,16 @@ namespace SG::Systems::Yield {
     flags.set(RE::Actor::BOOL_FLAGS::kAttackingDisabled);
     flags.set(RE::Actor::BOOL_FLAGS::kCastingDisabled);
 
+    actor->EvaluatePackage(true, true);
+
     // Stop combat instantly
     actor->InitiateDoNothingPackage();
     Combat::StopCombat(actor);
-    CleanUp::UIElements(actor, true);
 
-    actor->EvaluatePackage(true, true);
+    // [TODO] Not working => Make summoned actors non-hostile when their master yields
+    Combat::PacifyOwnedMinions(actor);
+
+    CleanUp::UIElements(actor, true);
 
     // Register first timer to switch states (bleedout -> getup)
     auto now = Utils::GameTime::Now();

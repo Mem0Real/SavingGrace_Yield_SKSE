@@ -10,4 +10,5 @@ namespace SG::AI {
   bool IsHostileCreature(RE::Actor* actor);
   bool IsPlayerOrFollower(RE::Actor* actor);
   bool IsGenericNPC(RE::Actor* actor);
+  bool HasYieldedMaster(RE::Actor* actor);
 }

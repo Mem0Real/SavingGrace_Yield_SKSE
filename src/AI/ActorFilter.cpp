@@ -2,6 +2,7 @@
 
 #include "AI/ActorFilter.h"
 #include "Data/YieldType.h"
+#include "Utils/YieldUtils.h"
 
 namespace SG::AI {
   bool IsValidActor(RE::Actor* actor) {
@@ -20,19 +21,11 @@ namespace SG::AI {
     return true;
   }
 
+
   bool IsHostileNPC(RE::Actor* actor) {
     if (!actor) return false;
 
     auto combatGroup = actor->GetCombatGroup();
-    return combatGroup != 0;
-  }
-
-  bool IsHostileCreature(RE::Actor* actor) {
-    if (!actor) return false;
-    if (!actor->IsAnimal()) return false;
-
-    auto combatGroup = actor->GetCombatGroup();
-
     return combatGroup != 0;
   }
 
@@ -58,5 +51,21 @@ namespace SG::AI {
     if (actor->IsGuard()) return false;
 
     return true;
+  }
+
+  bool IsHostileCreature(RE::Actor* actor) {
+    if (!actor) return false;
+    if (!actor->IsAnimal()) return false;
+
+    auto combatGroup = actor->GetCombatGroup();
+
+    return combatGroup != 0;
+  }
+
+  bool HasYieldedMaster(RE::Actor* actor) {
+    if (!actor) return false;
+
+    logger::info("{} summoned: {}, reanimated: {}", actor->GetName(), actor->IsSummoned(), actor->IsReanimated());
+    return actor->IsSummoned() || actor->IsReanimated();
   }
 }

@@ -36,7 +36,7 @@ namespace SG::Systems::Scheduler {
             default:
             break;
           }
-          // Sleeping actor
+          // Sleeping actor[WAS COMMENTED BEFORE]
           // if (state.nextUpdateTime > 0.0f && now < state.nextUpdateTime)
           //   return;
 

@@ -50,4 +50,12 @@ namespace SG::Debug {
 
     RE::SendHUDMessage::ShowHUDMessage("F6: CK Flee Package");
   }
+
+  void HaltCombat(RE::Actor* actor) {
+    if (!actor) return;
+
+    actor->StopCombat();
+    actor->StopAlarmOnActor();
+
+  }
 }

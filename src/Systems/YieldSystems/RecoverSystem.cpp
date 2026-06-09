@@ -13,7 +13,7 @@ namespace SG::Systems::Yield {
   void EnterRecover(RE::Actor* actor) {
     if (!actor) return;
 
-    logger::info("Entered Recover State.");
+    // logger::info("Entered Recover State.");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
@@ -21,6 +21,7 @@ namespace SG::Systems::Yield {
 
     CleanUp::Animation(actor);
     CleanUp::Flags(actor);
+    CleanUp::UIElements(actor);
 
     /* Recover is different for the two categories
       1. If NPC Guard/Essential/Protected... reset their state and continue what they were doing
@@ -29,12 +30,11 @@ namespace SG::Systems::Yield {
 
     // Named NPCs / Guards
     if (actor->GetActorBase()->IsUnique() || actor->IsGuard()) {
-      // CleanUp::Actor(actor);
+      CleanUp::Actor(actor);
       logger::info("{} recovered to normal life.", actor->GetName());
 
-      actor->SetActivationBlocked(false);
-
-      state->yieldState = YieldState::Finished;    // Remove from yield system
+      // actor->SetActivationBlocked(false);
+      // state->yieldState = YieldState::Finished;    // Remove from yield system
       return;
     }
 
@@ -47,7 +47,7 @@ namespace SG::Systems::Yield {
       nullptr,       // a_cell: auto-detect
       nullptr,       // a_ref: auto-detect
       5000.0f,        // a_fleeFromDist
-      10000.0f       // a_fleeToDist: flee far away
+      100000.0f       // a_fleeToDist: flee far away
     );
 
     // Register time to transition to exit/deletion state
