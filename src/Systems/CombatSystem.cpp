@@ -86,9 +86,6 @@ namespace SG::Systems::Combat {
 
       actor->InitiateDoNothingPackage();
       actor->EvaluatePackage(true, true);
-
-      logger::info("Wolf InCombat {}", actor->IsInCombat());
-      logger::info("Owner InCombat {}", owner->IsInCombat());
     }
   }
 }

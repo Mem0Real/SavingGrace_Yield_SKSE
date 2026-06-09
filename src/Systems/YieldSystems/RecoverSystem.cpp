@@ -3,7 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/YieldType.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanUpSystem.h"
@@ -13,7 +13,7 @@ namespace SG::Systems::Yield {
   void EnterRecover(RE::Actor* actor) {
     if (!actor) return;
 
-    // logger::info("Entered Recover State.");
+    logger::info("Entered Recover State.");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
@@ -46,14 +46,14 @@ namespace SG::Systems::Yield {
       false,         // a_combatMode: not while in combat
       nullptr,       // a_cell: auto-detect
       nullptr,       // a_ref: auto-detect
-      5000.0f,        // a_fleeFromDist
-      100000.0f       // a_fleeToDist: flee far away
+      SG::Config::Settings::Get().GetFleeDistances().first,  // a_fleeFromDist
+      SG::Config::Settings::Get().GetFleeDistances().second  // a_fleeToDist: flee far away
     );
 
     // Register time to transition to exit/deletion state
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_recoverDuration;
+    state->nextStateTime = now + SG::Config::Settings::Get().GetRecoverDuration();
     state->nextUpdateTime = 0.0f;
   }
 }

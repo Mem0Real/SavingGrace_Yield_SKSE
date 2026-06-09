@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#include "Config/IniParser.h"
+#include "UI/Menu.h"
 #include "Core/Events.h"
 #include "Core/Hooks.h"
 #include "Registry/RuntimeCache.h"
@@ -10,8 +12,10 @@
 void MessageRouter(SKSE::MessagingInterface::Message* message) {
   switch (message->type) {
     case SKSE::MessagingInterface::kDataLoaded:
+      SG::Config::IniParser::Load();
       SG::Core::Events::Register(); // Entry Point
       SG::Core::Hooks::Register();
+      SG::UI::RegisterSettingsUI();
       break;
 
     case SKSE::MessagingInterface::kPostLoadGame:

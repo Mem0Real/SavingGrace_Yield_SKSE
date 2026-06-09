@@ -3,7 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/ActorState.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Data/YieldType.h"
 
 #include "Systems/YieldSystem.h"
@@ -15,7 +15,7 @@ namespace SG::Systems::Yield {
 
     const float distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-    const bool farEnough = distance >= YieldData::k_recoverDistance;
+    const bool farEnough = distance >= SG::Config::Settings::Get().GetRecoverDistance();
 
     const bool timeout = now >= state.nextStateTime;
 
@@ -24,7 +24,7 @@ namespace SG::Systems::Yield {
     // If player is close to npc(restart recovery flee)
     if (timeout && !farEnough) {
       state.stateStartTime = now;
-      state.nextStateTime = now + YieldData::k_recoverDuration / 2;
+      state.nextStateTime = now + SG::Config::Settings::Get().GetRecoverDuration() / 2;
       state.nextUpdateTime = state.nextStateTime;
 
       return;

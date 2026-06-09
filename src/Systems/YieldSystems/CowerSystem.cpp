@@ -4,7 +4,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/YieldType.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
 #include "Utils/GameTime.h"
@@ -13,7 +13,7 @@ namespace SG::Systems::Yield {
   void EnterCower(RE::Actor* actor) {
     if (!actor) return;
 
-    // logger::info("Entered Cower State.");
+    logger::info("Entered Cower State.");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
@@ -29,7 +29,7 @@ namespace SG::Systems::Yield {
     // Register timer to transition to Recover state
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_cowerDelay;
+    state->nextStateTime = now + SG::Config::Settings::Get().cowerDelay;
 
     state->nextUpdateTime = state->nextStateTime;
   }

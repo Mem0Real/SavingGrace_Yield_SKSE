@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "AI/ActorFilter.h"
+#include "Config/Settings.h"
 #include "Data/YieldType.h"
 #include "Utils/YieldUtils.h"
 
@@ -8,15 +9,17 @@ namespace SG::AI {
   bool IsValidActor(RE::Actor* actor) {
     if (!actor) return false;
 
+    auto& cfg = SG::Config::Settings::Get();
+
     if (actor->IsDead()) return false;
     if (actor->IsDisabled()) return false;
-    if (actor->IsEssential()) return false;
-    if (actor->IsProtected()) return false;
-    if (actor->IsSummoned()) return false;
-    if (actor->IsChild()) return false;
+    if (cfg.excludeEssential && actor->IsEssential()) return false;
+    if (cfg.excludeProtected && actor->IsProtected()) return false;
+    if (cfg.excludeSummoned && actor->IsSummoned()) return false;
+    if (cfg.excludeChildren && actor->IsChild()) return false;
 
     if (!actor->GetActorBase()) return false;
-    if (!actor->IsHumanoid()) return false;
+    if (cfg.excludeAnimals && !actor->IsHumanoid()) return false;
 
     return true;
   }

@@ -3,6 +3,7 @@
 #include "Events/HitEventHandler.h"
 
 #include "AI/ActorFilter.h"
+#include "Config/Settings.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
@@ -44,7 +45,7 @@ namespace SG::Events {
 
       state->postYieldHits++;
 
-      if (state->postYieldHits >= 3 &&
+      if (state->postYieldHits >= SG::Config::Settings::Get().maxPostYieldHitsBeforeLastStand &&
         state->yieldState != YieldState::LastStand
       ) {
           CleanUp::Animation(target);
@@ -85,7 +86,7 @@ namespace SG::Events {
         if (maxHealth <= 0.f) return;
 
         // Initial Entry Point to the FSM game loop (first bleedout state)
-        if ((currentHealth / maxHealth) < 0.95f)
+        if ((currentHealth / maxHealth) < SG::Config::Settings::Get().GetYieldHealthThreshold())
 
           // Block default interaction
           CleanUp::UIElements(actor, true);    //(RE::Actor* actor, bool blocked)

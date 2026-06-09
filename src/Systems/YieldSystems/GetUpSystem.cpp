@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Data/YieldType.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
@@ -24,7 +24,7 @@ namespace SG::Systems::Yield {
     // Register timer to transition to Flee state
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_getUpDuration;
+    state->nextStateTime = now + SG::Config::Settings::Get().getUpDuration;
     state->nextUpdateTime = state->nextStateTime;
   }
 }

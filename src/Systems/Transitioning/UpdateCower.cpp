@@ -3,7 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/ActorState.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 
 namespace SG::Systems::Yield {
   void UpdateCower(RE::Actor* actor, ActorState& state, float now) {
@@ -18,7 +18,7 @@ namespace SG::Systems::Yield {
 
       state.cowerStarted = true;
 
-      state.nextStateTime = now + YieldData::k_cowerDuration;
+      state.nextStateTime = now + SG::Config::Settings::Get().GetCowerDuration();
       state.nextUpdateTime = state.nextStateTime;
       return;
     }

@@ -40,3 +40,5 @@ after_build(function(target)
   os.mkdir(outdir)
   os.cp(target:targetfile(), outdir)
 end)
+
+add_defines("NOMINMAX", "_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING")

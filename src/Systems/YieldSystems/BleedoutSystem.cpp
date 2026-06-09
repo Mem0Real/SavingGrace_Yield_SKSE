@@ -3,7 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/YieldType.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CombatSystem.h"
 #include "Systems/CleanUpSystem.h"
@@ -13,7 +13,7 @@ namespace SG::Systems::Yield {
   void EnterBleedout(RE::Actor* actor) {
     if (!actor) return;
 
-    // logger::info("Entered Bleedout State.");
+    logger::info("Entered Bleedout State.");
 
     auto* state = Registry::RuntimeCache::GetOrCreateActorState(actor);
     if (!state) return;
@@ -43,7 +43,7 @@ namespace SG::Systems::Yield {
     // Register first timer to switch states (bleedout -> getup)
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_flushCombatDelay;
+    state->nextStateTime = now + SG::Config::Settings::Get().flushCombatDelay;
 
     state->nextUpdateTime = state->nextStateTime;
   }

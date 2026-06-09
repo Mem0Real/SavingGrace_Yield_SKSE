@@ -3,7 +3,7 @@
 #include "Systems/YieldSystem.h"
 
 #include "Data/ActorState.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 
 namespace SG::Systems::Yield {
   void UpdateFlee(RE::Actor* actor, ActorState& state, float now) {
@@ -12,12 +12,12 @@ namespace SG::Systems::Yield {
 
     const float distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-    const bool farEnough = distance >= YieldData::k_safeDistance;
+    const bool farEnough = distance >= SG::Config::Settings::Get().GetSafeDistance();
 
     const bool minElapsed = now >= state.nextStateTime;
 
     const bool maxElapsed =
-      now >= (state.stateStartTime + YieldData::k_maxFleeDuration);
+      now >= (state.stateStartTime + SG::Config::Settings::Get().maxFleeDuration);
 
     if ((farEnough && minElapsed) || maxElapsed)
       EnterCower(actor);

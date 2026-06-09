@@ -1,7 +1,14 @@
 #pragma once
 
+#include <string>
+
 namespace SG::Config {
-  namespace IniParser {
-    bool Load();
-  }
+  struct Settings;
+}
+
+namespace SG::Config::IniParser {
+  std::string GetIniPath();
+
+  bool Load();
+  bool Save();
 }

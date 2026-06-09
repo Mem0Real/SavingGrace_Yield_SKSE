@@ -4,7 +4,7 @@
 
 #include "Data/ActorState.h"
 #include "Data/YieldType.h"
-#include "Data/SharedData.h"
+#include "Config/Settings.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
 #include "Systems/CombatSystem.h"
@@ -14,7 +14,9 @@ namespace SG::Systems::Yield {
   void EnterFlee(RE::Actor* actor) {
     if (!actor) return;
 
-    // logger::info("Entered Flee State.");
+    auto& cfg = SG::Config::Settings::Get();
+
+    logger::info("Entered Flee State.");
 
     auto* state = Registry::RuntimeCache::FindActorState(actor);
     if (!state) return;
@@ -30,8 +32,8 @@ namespace SG::Systems::Yield {
       false,         // a_combatMode: not while in combat
       nullptr,       // a_cell: auto-detect
       nullptr,       // a_ref: auto-detect
-      5000.0f,        // a_fleeFromDist
-      10000.0f       // a_fleeToDist: flee far away
+      cfg.GetFleeDistances().first,  // a_fleeFromDist
+      cfg.GetFleeDistances().second  // a_fleeToDist: flee far away
     );
 
     // [RISKY]
@@ -46,7 +48,7 @@ namespace SG::Systems::Yield {
     // Officially in flee state: Next start the timer for cower
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + YieldData::k_minFleeDuration;
+    state->nextStateTime = now + cfg.minFleeDuration;
     state->nextUpdateTime = 0.0f;
   }
 }
