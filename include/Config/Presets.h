@@ -14,7 +14,7 @@ namespace SG::Config {
   enum class YieldChancePreset : std::uint8_t {
     Cowardly,
     Balanced,
-    Strict,
+    Brave,
     Realistic,
     Custom
   };
@@ -41,7 +41,7 @@ namespace SG::Config {
     Custom
   };
 
-  // ---- String conversion declarations ----
+  // String conversion declarations
   const char* YieldChancePresetToString(YieldChancePreset p);
   YieldChancePreset StringToYieldChancePreset(const char* s);
 
@@ -54,7 +54,7 @@ namespace SG::Config {
   const char* RecoveryDurationPresetToString(RecoveryDurationPreset p);
   RecoveryDurationPreset StringToRecoveryDurationPreset(const char* s);
 
-  // ---- FormID set serialization ----
+  // FormID set serialization
   std::string FormIDSetToString(const std::unordered_set<RE::FormID>& set);
   void StringToFormIDSet(const char* s, std::unordered_set<RE::FormID>& out);
 }

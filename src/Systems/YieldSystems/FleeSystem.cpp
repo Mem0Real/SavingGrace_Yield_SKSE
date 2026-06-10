@@ -49,7 +49,7 @@ namespace SG::Systems::Yield {
     // Officially in flee state: Next start the timer for cower
     auto now = Utils::GameTime::Now();
     state->stateStartTime = now;
-    state->nextStateTime = now + cfg.minFleeDuration;
+    state->nextStateTime = now + cfg.GetMinFleeDuration();
     state->nextUpdateTime = 0.0f;
   }
 }

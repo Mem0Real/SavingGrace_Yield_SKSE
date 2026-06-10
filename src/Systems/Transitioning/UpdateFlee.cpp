@@ -17,7 +17,7 @@ namespace SG::Systems::Yield {
     const bool minElapsed = now >= state.nextStateTime;
 
     const bool maxElapsed =
-      now >= (state.stateStartTime + Config::Settings::Get().maxFleeDuration);
+      now >= (state.stateStartTime + Config::Settings::Get().GetMaxFleeDuration());
 
     if ((farEnough && minElapsed) || maxElapsed)
       EnterCower(actor);

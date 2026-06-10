@@ -9,16 +9,16 @@ namespace SG::Config {
   YieldChanceConfig Settings::GetYieldChanceConfig() const {
     switch (yieldChancePreset) {
       case YieldChancePreset::Cowardly:
-        return { 0.70f, 0.5f, 0, 0.3f };
+        return { 0.8f, 0.5f, 0, 0.3f };
 
       case YieldChancePreset::Balanced:
-        return { 0.95f, 1.0f, 1, 0.5f };
+        return { 0.5f, 1.0f, 1, 0.5f };
 
-      case YieldChancePreset::Strict:
-        return { 0.30f, 2.0f, 3, 0.8f };
+      case YieldChancePreset::Brave:
+        return { 0.15f, 2.0f, 3, 0.8f };
 
       case YieldChancePreset::Realistic:
-        return { 0.85f, 1.0f, 1, 0.4f };
+        return { 0.35f, 1.0f, 1, 0.4f };
 
       case YieldChancePreset::Custom:
         return { advYieldHealthThreshold, advYieldLevelRatio, advYieldAlliesCount, advYieldLuckFactor };
@@ -83,8 +83,60 @@ namespace SG::Config {
     return advRecoverDuration;
   }
 
+  float Settings::GetMinFleeDuration() const {
+    switch (fleeDistancePreset) {
+      case FleeDistancePreset::None:
+        return 0.0f;
+
+      case FleeDistancePreset::Short:
+        return 5.0f / 360.0f;
+
+      case FleeDistancePreset::Mid:
+        return 8.0f / 360.0f;
+
+      case FleeDistancePreset::Far:
+        return 15.0f / 360.0f;
+
+      case FleeDistancePreset::Custom:
+        return minFleeDuration;
+    }
+    return minFleeDuration;
+  }
+
+  float Settings::GetMaxFleeDuration() const {
+    switch (fleeDistancePreset) {
+      case FleeDistancePreset::None:
+        return 0.0f;
+
+      case FleeDistancePreset::Short:
+        return 10.0f / 360.0f;
+
+      case FleeDistancePreset::Mid:
+        return 15.0f / 360.0f;
+
+      case FleeDistancePreset::Far:
+        return 30.0f / 360.0f;
+
+      case FleeDistancePreset::Custom:
+        return maxFleeDuration;
+    }
+    return maxFleeDuration;
+  }
+
   float Settings::GetRecoverDistance() const {
-    // Not currently backed by a preset; always uses advanced value.
+    switch (recoveryDurationPreset) {
+      case RecoveryDurationPreset::Short:
+        return 6000.0f;
+
+      case RecoveryDurationPreset::Mid:
+        return 12000.0f;
+
+      case RecoveryDurationPreset::Long:
+        return 24000.0f;
+
+      case RecoveryDurationPreset::Custom:
+        return advRecoverDistance;
+    }
     return advRecoverDistance;
   }
 
@@ -104,9 +156,82 @@ namespace SG::Config {
 
       case FleeDistancePreset::Custom:
         return { advFleeFromDist, advFleeToDist };
-
     }
     return { advFleeFromDist, advFleeToDist };
+  }
+
+  void Settings::ResetAll() {
+    *this = Settings{};
+  }
+
+  void Settings::ResetGeneral() {
+    Settings def;
+    modEnabled = def.modEnabled;
+    enableLastStand = def.enableLastStand;
+    maxPostYieldHitsBeforeLastStand = def.maxPostYieldHitsBeforeLastStand;
+  }
+
+  void Settings::ResetBleedout() {
+    Settings def;
+    bleedoutDuration = def.bleedoutDuration;
+    flushCombatDelay = def.flushCombatDelay;
+  }
+
+  void Settings::ResetGetUp() {
+    Settings def;
+    getUpDuration = def.getUpDuration;
+  }
+
+  void Settings::ResetFlee() {
+    Settings def;
+    fleeDistancePreset = def.fleeDistancePreset;
+    minFleeDuration = def.minFleeDuration;
+    maxFleeDuration = def.maxFleeDuration;
+    advSafeDistance = def.advSafeDistance;
+    advFleeFromDist = def.advFleeFromDist;
+    advFleeToDist = def.advFleeToDist;
+  }
+
+  void Settings::ResetCower() {
+    Settings def;
+    cowerDurationPreset = def.cowerDurationPreset;
+    advCowerDuration = def.advCowerDuration;
+    cowerDelay = def.cowerDelay;
+    abandonDistance = def.abandonDistance;
+  }
+
+  void Settings::ResetRecover() {
+    Settings def;
+    recoveryDurationPreset = def.recoveryDurationPreset;
+    advRecoverDuration = def.advRecoverDuration;
+    advRecoverDistance = def.advRecoverDistance;
+  }
+
+  void Settings::ResetMisc() {
+    Settings def;
+    highFiveDelay = def.highFiveDelay;
+  }
+
+  void Settings::ResetYieldChance() {
+    Settings def;
+    yieldChancePreset = def.yieldChancePreset;
+    advYieldHealthThreshold = def.advYieldHealthThreshold;
+    advYieldLevelRatio = def.advYieldLevelRatio;
+    advYieldAlliesCount = def.advYieldAlliesCount;
+    advYieldLuckFactor = def.advYieldLuckFactor;
+    yieldMinHitsBeforeBleedout = def.yieldMinHitsBeforeBleedout;
+  }
+
+  void Settings::ResetExclusions() {
+    Settings def;
+    excludeEssential = def.excludeEssential;
+    excludeProtected = def.excludeProtected;
+    excludeSummoned = def.excludeSummoned;
+    excludeChildren = def.excludeChildren;
+    excludeAnimals = def.excludeAnimals;
+    excludedRaces = def.excludedRaces;
+    excludedFactions = def.excludedFactions;
+    excludedNPCs = def.excludedNPCs;
   }
 
   Settings& Settings::Get() {

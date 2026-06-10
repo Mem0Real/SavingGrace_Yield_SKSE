@@ -15,16 +15,16 @@ namespace SG::Config {
       case YieldChancePreset::Balanced:
         return "Balanced";
 
-      case YieldChancePreset::Strict:
-        return "Strict";
+      case YieldChancePreset::Brave:
+        return "Brave";
 
       case YieldChancePreset::Realistic:
         return "Realistic";
 
       case YieldChancePreset::Custom:
         return "Custom";
-
     }
+
     return "Balanced";
   }
 
@@ -32,8 +32,8 @@ namespace SG::Config {
     if (strcmp(s, "Cowardly") == 0)
       return YieldChancePreset::Cowardly;
 
-    if (strcmp(s, "Strict") == 0)
-      return YieldChancePreset::Strict;
+    if (strcmp(s, "Brave") == 0)
+      return YieldChancePreset::Brave;
 
     if (strcmp(s, "Realistic") == 0)
       return YieldChancePreset::Realistic;
@@ -60,8 +60,8 @@ namespace SG::Config {
 
       case FleeDistancePreset::Custom:
         return "Custom";
-
     }
+
     return "Mid";
   }
 
@@ -169,5 +169,4 @@ namespace SG::Config {
         out.insert(id);
     }
   }
-
 }
