@@ -16,7 +16,7 @@ namespace SG::Systems::Yield {
 
       state.combatFlushed = true;
 
-      state.nextStateTime = now + SG::Config::Settings::Get().bleedoutDuration;
+      state.nextStateTime = now + SG::Config::Settings::Get().GetBleedoutDuration();
       state.nextUpdateTime = state.nextStateTime;
 
       return;

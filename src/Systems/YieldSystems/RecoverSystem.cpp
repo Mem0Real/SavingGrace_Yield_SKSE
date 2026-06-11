@@ -38,16 +38,17 @@ namespace SG::Systems::Yield {
       return;
     }
 
+    float dist = SG::Config::Settings::Get().GetRecoverDistance();
     auto* player = RE::PlayerCharacter::GetSingleton();
     actor->InitiateFlee(
-      player,        // a_fleeRef: flee FROM player
-      false,         // a_runOnce: false so they keep fleeing
-      true,          // a_knows: they know about the threat
-      false,         // a_combatMode: not while in combat
-      nullptr,       // a_cell: auto-detect
-      nullptr,       // a_ref: auto-detect
-      SG::Config::Settings::Get().GetFleeDistances().first,  // a_fleeFromDist
-      SG::Config::Settings::Get().GetFleeDistances().second  // a_fleeToDist: flee far away
+      player,
+      false,
+      true,
+      false,
+      nullptr,
+      nullptr,
+      dist * 0.5f,
+      dist
     );
 
     // Register time to transition to exit/deletion state

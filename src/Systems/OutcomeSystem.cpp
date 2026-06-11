@@ -6,12 +6,14 @@
 #include "Data/SharedData.h"
 #include "Registry/RuntimeCache.h"
 #include "Systems/CleanUpSystem.h"
+#include "Systems/CombatSystem.h"
 #include "Systems/YieldSystem.h"
 
 namespace SG::Systems::Outcome {
   void Spare(RE::Actor* actor) {
     if (!actor) return;
 
+    Combat::FlushNearbyCombat(actor);
     Yield::EnterRecover(actor);
   }
 
@@ -58,8 +60,9 @@ namespace SG::Systems::Outcome {
     SKSE::GetTaskInterface()->AddTask([handle = actor->GetHandle(), itemsToRemove]() {
       auto actorPtr = handle.get().get();
 
-      Yield::EnterRecover(actorPtr);
       CleanUp::UIElements(actorPtr);
+      Combat::FlushNearbyCombat(actorPtr);
+      Yield::EnterRecover(actorPtr);
 
       for (const auto& entry: itemsToRemove) {
         RE::SendHUDMessage::ShowInventoryChangeMessage(

@@ -18,9 +18,6 @@ namespace SG::Config {
       case YieldChancePreset::Brave:
         return "Brave";
 
-      case YieldChancePreset::Realistic:
-        return "Realistic";
-
       case YieldChancePreset::Custom:
         return "Custom";
     }
@@ -35,112 +32,40 @@ namespace SG::Config {
     if (strcmp(s, "Brave") == 0)
       return YieldChancePreset::Brave;
 
-    if (strcmp(s, "Realistic") == 0)
-      return YieldChancePreset::Realistic;
-
     if (strcmp(s, "Custom") == 0)
       return YieldChancePreset::Custom;
 
     return YieldChancePreset::Balanced;
   }
 
-  const char* FleeDistancePresetToString(FleeDistancePreset p) {
+  const char* YieldDurationPresetToString(YieldDurationPreset p) {
     switch (p) {
-      case FleeDistancePreset::None:
-        return "None";
-
-      case FleeDistancePreset::Short:
+      case YieldDurationPreset::Short:
         return "Short";
 
-      case FleeDistancePreset::Mid:
-        return "Mid";
+      case YieldDurationPreset::Medium:
+        return "Medium";
 
-      case FleeDistancePreset::Far:
-        return "Far";
-
-      case FleeDistancePreset::Custom:
-        return "Custom";
-    }
-
-    return "Mid";
-  }
-
-  FleeDistancePreset StringToFleeDistancePreset(const char* s) {
-    if (strcmp(s, "None") == 0)
-      return FleeDistancePreset::None;
-
-    if (strcmp(s, "Short") == 0)
-      return FleeDistancePreset::Short;
-
-    if (strcmp(s, "Far") == 0)
-      return FleeDistancePreset::Far;
-
-    if (strcmp(s, "Custom") == 0)
-      return FleeDistancePreset::Custom;
-
-    return FleeDistancePreset::Mid;
-  }
-
-  const char* CowerDurationPresetToString(CowerDurationPreset p) {
-    switch (p) {
-      case CowerDurationPreset::Short:
-        return "Short";
-
-      case CowerDurationPreset::Mid:
-        return "Mid";
-
-      case CowerDurationPreset::Long:
+      case YieldDurationPreset::Long:
         return "Long";
 
-      case CowerDurationPreset::Custom:
+      case YieldDurationPreset::Custom:
         return "Custom";
     }
-
-    return "Mid";
+    return "Medium";
   }
 
-  CowerDurationPreset StringToCowerDurationPreset(const char* s) {
+  YieldDurationPreset StringToYieldDurationPreset(const char* s) {
     if (strcmp(s, "Short") == 0)
-        return CowerDurationPreset::Short;
+      return YieldDurationPreset::Short;
 
     if (strcmp(s, "Long") == 0)
-        return CowerDurationPreset::Long;
+      return YieldDurationPreset::Long;
 
     if (strcmp(s, "Custom") == 0)
-      return CowerDurationPreset::Custom;
+      return YieldDurationPreset::Custom;
 
-    return CowerDurationPreset::Mid;
-  }
-
-  const char* RecoveryDurationPresetToString(RecoveryDurationPreset p) {
-    switch (p) {
-      case RecoveryDurationPreset::Short:
-        return "Short";
-
-      case RecoveryDurationPreset::Mid:
-        return "Mid";
-
-      case RecoveryDurationPreset::Long:
-        return "Long";
-
-      case RecoveryDurationPreset::Custom:
-        return "Custom";
-    }
-
-    return "Mid";
-  }
-
-  RecoveryDurationPreset StringToRecoveryDurationPreset(const char* s) {
-    if (strcmp(s, "Short") == 0)
-      return RecoveryDurationPreset::Short;
-
-    if (strcmp(s, "Long") == 0)
-      return RecoveryDurationPreset::Long;
-
-    if (strcmp(s, "Custom") == 0)
-      return RecoveryDurationPreset::Custom;
-
-    return RecoveryDurationPreset::Mid;
+    return YieldDurationPreset::Medium;
   }
 
   std::string FormIDSetToString(const std::unordered_set<RE::FormID>& set) {

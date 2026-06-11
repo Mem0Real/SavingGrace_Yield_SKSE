@@ -26,8 +26,25 @@ namespace SG::Events {
     if (!event) return RE::BSEventNotifyControl::kContinue;
 
     auto& cfgGlobal = SG::Config::Settings::Get();
-    if (!cfgGlobal.modEnabled)
+
+    // Detect transition: mod just got disabled — release all tracked actors
+    static bool prevModEnabled = true;
+    if (!cfgGlobal.modEnabled) {
+      if (prevModEnabled) {
+        for (auto& [formId, state] : Registry::RuntimeCache::GetActorStates()) {
+          auto* actor = RE::TESForm::LookupByID<RE::Actor>(formId);
+          if (actor) {
+            CleanUp::Flags(actor);
+            CleanUp::UIElements(actor, false);
+            actor->EvaluatePackage(true, true);
+          }
+        }
+        Registry::RuntimeCache::Clear();
+        prevModEnabled = false;
+      }
       return RE::BSEventNotifyControl::kContinue;
+    }
+    prevModEnabled = true;
 
     auto* aggressor =  event->cause ? event->cause->As<RE::Actor>() : nullptr;
     if (!aggressor) return RE::BSEventNotifyControl::kContinue;
@@ -51,35 +68,33 @@ namespace SG::Events {
       if (state->postYieldHits >= SG::Config::Settings::Get().maxPostYieldHitsBeforeLastStand &&
         state->yieldState != YieldState::LastStand
       ) {
-        if (SG::Config::Settings::Get().enableLastStand) {
-          CleanUp::Animation(target);
+        CleanUp::Animation(target);
+        if (SG::Config::Settings::Get().enableLastStand)
           Yield::EnterLastStand(target);
-        }
-        // else {
-          // CleanUp::Actor(target);
-          // Registry::RuntimeCache::RemoveActorState(target);
-        // }
-        return RE::BSEventNotifyControl::kContinue;
-      }
-
-      switch (state->yieldState) {
-        case YieldState::Bleedout:
-          state->bleedoutHits++;
-          return RE::BSEventNotifyControl::kContinue;
-
-        case YieldState::Flee:
-        case YieldState::Cower:
-        case YieldState::GetUp:
+        else {
+          Systems::Combat::StopCombat(target);
           Yield::EnterFlee(target);
-          return RE::BSEventNotifyControl::kContinue;
-
-        case YieldState::Recover:
-          CleanUp::Animation(target);
-          Yield::EnterLastStand(target);
-          return RE::BSEventNotifyControl::kContinue;
+        }
       }
 
-      return RE::BSEventNotifyControl::kContinue;
+        switch (state->yieldState) {
+          case YieldState::Bleedout:
+            state->bleedoutHits++;
+            return RE::BSEventNotifyControl::kContinue;
+
+          case YieldState::Flee:
+          case YieldState::Cower:
+          case YieldState::GetUp:
+            Yield::EnterFlee(target);
+            return RE::BSEventNotifyControl::kContinue;
+
+          case YieldState::Recover:
+            CleanUp::Animation(target);
+            Yield::EnterLastStand(target);
+            return RE::BSEventNotifyControl::kContinue;
+        }
+
+        return RE::BSEventNotifyControl::kContinue;
     }
 
     // Add a small delay before calculating threshold

@@ -12,7 +12,7 @@ namespace SG::Systems::Yield {
 
     const float distance = actor->GetPosition().GetDistance(player->GetPosition());
 
-    const bool farEnough = distance >= Config::Settings::Get().GetSafeDistance();
+    const bool farEnough = distance >= Config::Settings::Get().safeDistance;
 
     const bool minElapsed = now >= state.nextStateTime;
 
