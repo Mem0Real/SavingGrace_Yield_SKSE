@@ -18,6 +18,7 @@ namespace SG::Systems::Yield {
     CleanUp::UIElements(actor);
 
     actor->SetDelete(true); // Solved it?? That's awesome. Need more testing though
+
     // actor->KillImpl(nullptr, 0.0f, true, true);
   }
 }

@@ -137,25 +137,28 @@ namespace SG::Config::IniParser {
     ini.SetValue(S_BASIC, "YieldChancePreset", YieldChancePresetToString(s.yieldChancePreset));
     ini.SetValue(S_BASIC, "YieldDurationPreset", YieldDurationPresetToString(s.yieldDurationPreset));
 
-    ini.SetDoubleValue(S_TIMERS, "BleedoutDuration",    s.bleedoutDuration * 360.0, nullptr, "%.6f");
-    ini.SetDoubleValue(S_TIMERS, "MinFleeDuration",     s.minFleeDuration * 360.0, nullptr, "%.6f");
-    ini.SetDoubleValue(S_TIMERS, "MaxFleeDuration",     s.maxFleeDuration * 360.0, nullptr, "%.6f");
-    ini.SetDoubleValue(S_TIMERS, "CowerDuration",       s.cowerDuration * 360.0, nullptr, "%.6f");
-    ini.SetDoubleValue(S_TIMERS, "RecoverDuration",     s.recoverDuration * 360.0, nullptr, "%.6f");
+    ini.SetDoubleValue(S_TIMERS, "BleedoutDuration",    s.GetBleedoutDuration() * 360.0, nullptr, "%.6f");
+    ini.SetDoubleValue(S_TIMERS, "MinFleeDuration",     s.GetMinFleeDuration() * 360.0, nullptr, "%.6f");
+    ini.SetDoubleValue(S_TIMERS, "MaxFleeDuration",     s.GetMaxFleeDuration() * 360.0, nullptr, "%.6f");
+    ini.SetDoubleValue(S_TIMERS, "CowerDuration",       s.GetCowerDuration() * 360.0, nullptr, "%.6f");
+    ini.SetDoubleValue(S_TIMERS, "RecoverDuration",     s.GetRecoverDuration() * 360.0, nullptr, "%.6f");
     ini.SetDoubleValue(S_TIMERS, "GetUpDuration",       s.getUpDuration * 360.0, nullptr, "%.6f");
     ini.SetDoubleValue(S_TIMERS, "HighFiveDelay",       s.highFiveDelay * 360.0, nullptr, "%.6f");
     ini.SetDoubleValue(S_TIMERS, "CowerDelay",          s.cowerDelay * 360.0, nullptr, "%.6f");
     ini.SetDoubleValue(S_TIMERS, "FlushCombatDelay",    s.flushCombatDelay * 360.0, nullptr, "%.6f");
 
-    ini.SetDoubleValue(S_DISTANCES, "FleeDistance",     s.fleeDistance, nullptr, "%.1f");
-    ini.SetDoubleValue(S_DISTANCES, "RecoverDistance",  s.recoverDistance, nullptr, "%.1f");
+    ini.SetDoubleValue(S_DISTANCES, "FleeDistance",     s.GetFleeDistance(), nullptr, "%.1f");
+    ini.SetDoubleValue(S_DISTANCES, "RecoverDistance",  s.GetRecoverDistance(), nullptr, "%.1f");
     ini.SetDoubleValue(S_DISTANCES, "SafeDistance",     s.safeDistance, nullptr, "%.1f");
     ini.SetDoubleValue(S_DISTANCES, "AbandonDistance",  s.abandonDistance, nullptr, "%.1f");
 
-    ini.SetDoubleValue(S_YIELDCHANCE, "HealthThreshold",       s.healthThreshold, nullptr, "%.4f");
-    ini.SetDoubleValue(S_YIELDCHANCE, "LevelRatio",            s.levelRatio, nullptr, "%.2f");
-    ini.SetLongValue(S_YIELDCHANCE,   "AlliesCount",           s.allyCount);
-    ini.SetDoubleValue(S_YIELDCHANCE, "LuckFactor",            s.luckFactor, nullptr, "%.4f");
+    {
+      auto yc = s.GetYieldChanceConfig();
+      ini.SetDoubleValue(S_YIELDCHANCE, "HealthThreshold", yc.healthThreshold, nullptr, "%.4f");
+      ini.SetDoubleValue(S_YIELDCHANCE, "LevelRatio",      yc.levelRatio, nullptr, "%.2f");
+      ini.SetLongValue(S_YIELDCHANCE,   "AlliesCount",     yc.allyCount);
+      ini.SetDoubleValue(S_YIELDCHANCE, "LuckFactor",      yc.luckFactor, nullptr, "%.4f");
+    }
     ini.SetLongValue(S_YIELDCHANCE,   "MinHitsBeforeBleedout", s.minHitsBeforeBleedout);
 
     ini.SetBoolValue(S_EXCLUSIONS, "ExcludeEssential", s.excludeEssential);

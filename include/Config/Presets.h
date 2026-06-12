@@ -27,11 +27,11 @@ namespace SG::Config {
   };
 
   // String conversion declarations
-  const char* YieldChancePresetToString(YieldChancePreset p);
-  YieldChancePreset StringToYieldChancePreset(const char* s);
+  const char* YieldChancePresetToString(YieldChancePreset preset);
+  YieldChancePreset StringToYieldChancePreset(const char* string);
 
-  const char* YieldDurationPresetToString(YieldDurationPreset p);
-  YieldDurationPreset StringToYieldDurationPreset(const char* s);
+  const char* YieldDurationPresetToString(YieldDurationPreset preset);
+  YieldDurationPreset StringToYieldDurationPreset(const char* string);
 
   // FormID set serialization
   std::string FormIDSetToString(const std::unordered_set<RE::FormID>& set);

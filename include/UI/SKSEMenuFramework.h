@@ -1375,7 +1375,7 @@ namespace ImGuiMCP {
         ImGuiTextRange* Data;
     } ImVector_ImGuiTextRange;
 
-    class ImGuiTextFilter {
+    struct ImGuiTextFilter {
     private:
         struct Data {
             char InputBuf[256];
@@ -2420,8 +2420,10 @@ namespace ImGuiMCP {
         ImGuiInputFlags_RepeatUntilMask_ =
             ImGuiInputFlags_RepeatUntilRelease | ImGuiInputFlags_RepeatUntilKeyModsChange |
             ImGuiInputFlags_RepeatUntilKeyModsChangeFromNone | ImGuiInputFlags_RepeatUntilOtherKeyPress,
-        ImGuiInputFlags_RepeatMask_ =
-            ImGuiInputFlags_Repeat | ImGuiInputFlags_RepeatRateMask_ | ImGuiInputFlags_RepeatUntilMask_,
+        ImGuiInputFlags_RepeatMask_ = static_cast<ImGuiInputFlags>(
+          static_cast<int>(ImGuiInputFlags_Repeat) |
+          static_cast<int>(ImGuiInputFlags_RepeatRateMask_) |
+          static_cast<int>(ImGuiInputFlags_RepeatUntilMask_)),
         ImGuiInputFlags_CondMask_ = ImGuiInputFlags_CondHovered | ImGuiInputFlags_CondActive,
         ImGuiInputFlags_RouteTypeMask_ = ImGuiInputFlags_RouteActive | ImGuiInputFlags_RouteFocused |
                                          ImGuiInputFlags_RouteGlobal | ImGuiInputFlags_RouteAlways,
@@ -2601,11 +2603,20 @@ namespace ImGuiMCP {
                                        ImGuiDockNodeFlags_NoDockingSplitOther,
         ImGuiDockNodeFlags_SharedFlagsInheritMask_ = ~0,
         ImGuiDockNodeFlags_NoResizeFlagsMask_ =
-            ImGuiDockNodeFlags_NoResize | ImGuiDockNodeFlags_NoResizeX | ImGuiDockNodeFlags_NoResizeY,
-        ImGuiDockNodeFlags_LocalFlagsTransferMask_ =
-            ImGuiDockNodeFlags_NoDockingSplit | ImGuiDockNodeFlags_NoResizeFlagsMask_ |
-            ImGuiDockNodeFlags_AutoHideTabBar | ImGuiDockNodeFlags_CentralNode | ImGuiDockNodeFlags_NoTabBar |
-            ImGuiDockNodeFlags_HiddenTabBar | ImGuiDockNodeFlags_NoWindowMenuButton | ImGuiDockNodeFlags_NoCloseButton,
+            static_cast<ImGuiDockNodeFlags>(
+                static_cast<int>(ImGuiDockNodeFlags_NoResize) |
+                static_cast<int>(ImGuiDockNodeFlags_NoResizeX) |
+                static_cast<int>(ImGuiDockNodeFlags_NoResizeY)),
+        ImGuiDockNodeFlags_LocalFlagsTransferMask_ = static_cast<ImGuiDockNodeFlags>(
+          static_cast<int>(ImGuiDockNodeFlags_NoDockingSplit) |
+          static_cast<int>(ImGuiDockNodeFlags_NoResizeFlagsMask_) |
+          static_cast<int>(ImGuiDockNodeFlags_AutoHideTabBar) |
+          static_cast<int>(ImGuiDockNodeFlags_CentralNode) |
+          static_cast<int>(ImGuiDockNodeFlags_NoTabBar) |
+          static_cast<int>(ImGuiDockNodeFlags_HiddenTabBar) |
+          static_cast<int>(ImGuiDockNodeFlags_NoWindowMenuButton) |
+          static_cast<int>(ImGuiDockNodeFlags_NoCloseButton)
+        ),
         ImGuiDockNodeFlags_SavedFlagsMask_ = ImGuiDockNodeFlags_NoResizeFlagsMask_ | ImGuiDockNodeFlags_DockSpace |
                                              ImGuiDockNodeFlags_CentralNode | ImGuiDockNodeFlags_NoTabBar |
                                              ImGuiDockNodeFlags_HiddenTabBar | ImGuiDockNodeFlags_NoWindowMenuButton |
